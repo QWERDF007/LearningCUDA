@@ -113,6 +113,5 @@ for H, W in Sizes:
     thresh = torch.zeros(1, dtype=torch.int32).cuda().contiguous()
     out = torch.zeros_like(a).cuda().contiguous()
 
-    run_benchmark(lib.threshold_triangle_u8, a, thresh, 255, 'u8_triangle', out)
-    run_benchmark(lib.threshold_triangle_u8_warp, a, thresh, 255, 'u8_triangle_warp', out)
+    run_benchmark(lib.threshold_triangle_u8, a, thresh, 255, 'u8_triangle_warp', out)
     print("-" * 85)

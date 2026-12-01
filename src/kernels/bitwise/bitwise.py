@@ -122,8 +122,6 @@ for H, W in Sizes:
     out = torch.zeros_like(a).cuda().contiguous()
     
     run_benchmark(lib.bitwise_and_uint8_t, a, b, 'bitwise_and', 'and', out, iters=1000)
-    run_benchmark(lib.bitwise_and_u8x4_uint8_t, a, b, 'bitwise_and_u8x4', 'and', out, iters=1000)
-    run_benchmark(lib.bitwise_and_vec_uint8_t, a, b, 'bitwise_and_vec', 'and', out, iters=1000)
     run_benchmark(lib.bitwise_or_uint8_t, a, b,  'bitwise_or', 'or', out, iters=1000)
     run_benchmark(lib.bitwise_xor_uint8_t, a, b, 'bitwise_xor', 'xor', out, iters=1000)
     run_benchmark(lib.bitwise_not_uint8_t, a, b, 'bitwise_not', 'not', out, iters=1000)
@@ -136,7 +134,6 @@ for H, W in Sizes:
     out = torch.zeros_like(a).cuda().contiguous()
 
     run_benchmark(lib.bitwise_and_uint8_t, a, b, 'bitwise_and', 'and', out, iters=1000)
-    run_benchmark(lib.bitwise_and_vec_uint8_t, a, b, 'bitwise_and_vec', 'and', out, iters=1000)
     run_benchmark(lib.bitwise_or_uint8_t, a, b,  'bitwise_or', 'or', out, iters=1000)
     run_benchmark(lib.bitwise_xor_uint8_t, a, b, 'bitwise_xor', 'xor', out, iters=1000)
     run_benchmark(lib.bitwise_not_uint8_t, a, b, 'bitwise_not', 'not', out, iters=1000)

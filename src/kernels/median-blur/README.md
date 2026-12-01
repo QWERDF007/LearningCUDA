@@ -4,8 +4,7 @@
 
 包含以下内容：
 
-- [x] median_blur_float / median_blur_uint8_t (排序网络 / 部分选择排序优化版本)
-- [x] median_filter_gray_hist (直方图滑窗版本)
+- [x] median_blur (统一调度口：ksz <= 7 使用无分支排序网络/部分选择；ksz >= 9 使用分块 Huang 滑窗直方图)
 
 ## 测试
 
@@ -27,36 +26,31 @@ python3 median_blur.py
 ```
 -------------------------------------------------------------------------------------
                                         H=1024, W=1024, ksz=3, ch=1
-               out_f32_median_blur_float: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 28.4784ms, avg: 0.0285ms
-                   out_u8_median_blur_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 31.4572ms, avg: 0.0315ms
-                 out_u8_median_blur_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 4214.0372ms, avg: 4.2140ms
+                     out_f32_median_blur: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 12.7845ms, avg: 0.0128ms
+                      out_u8_median_blur: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 11.0261ms, avg: 0.0110ms
                                         H=1024, W=1024, ksz=3, ch=3
-               out_f32_median_blur_float: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 77.6906ms, avg: 0.0777ms
-                   out_u8_median_blur_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 95.6876ms, avg: 0.0957ms
+                     out_f32_median_blur: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 31.9543ms, avg: 0.0320ms
+                      out_u8_median_blur: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 22.8634ms, avg: 0.0229ms
 -------------------------------------------------------------------------------------
                                         H=1024, W=1024, ksz=5, ch=1
-               out_f32_median_blur_float: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 421.2141ms, avg: 0.4212ms
-                   out_u8_median_blur_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 201.8313ms, avg: 0.2018ms
-                 out_u8_median_blur_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 4175.7972ms, avg: 4.1758ms
+                     out_f32_median_blur: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 124.0304ms, avg: 0.1240ms
+                      out_u8_median_blur: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 189.3063ms, avg: 0.1893ms
                                         H=1024, W=1024, ksz=5, ch=3
-               out_f32_median_blur_float: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 1884.0129ms, avg: 1.8840ms
-                   out_u8_median_blur_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 605.7379ms, avg: 0.6057ms
+                     out_f32_median_blur: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 1597.1582ms, avg: 1.5972ms
+                      out_u8_median_blur: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 566.5193ms, avg: 0.5665ms
 -------------------------------------------------------------------------------------
                                         H=1024, W=1024, ksz=7, ch=1
-                   out_u8_median_blur_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 577.2383ms, avg: 0.5772ms
-                 out_u8_median_blur_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 4342.1431ms, avg: 4.3421ms
+                      out_u8_median_blur: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 562.1798ms, avg: 0.5622ms
                                         H=1024, W=1024, ksz=7, ch=3
-                   out_u8_median_blur_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 1853.7428ms, avg: 1.8537ms
+                      out_u8_median_blur: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 1764.2608ms, avg: 1.7643ms
 -------------------------------------------------------------------------------------
                                         H=1024, W=1024, ksz=9, ch=1
-                   out_u8_median_blur_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 1595.0723ms, avg: 1.5951ms
-                 out_u8_median_blur_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 4303.8294ms, avg: 4.3038ms
+                      out_u8_median_blur: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 1282.4152ms, avg: 1.2824ms
                                         H=1024, W=1024, ksz=9, ch=3
-                   out_u8_median_blur_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 5052.6912ms, avg: 5.0527ms
+                      out_u8_median_blur: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 11376.3175ms, avg: 11.3763ms
 -------------------------------------------------------------------------------------
                                         H=1024, W=1024, ksz=15, ch=1
-                   out_u8_median_blur_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 24406.6522ms, avg: 24.4067ms
-                 out_u8_median_blur_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 5651.7098ms, avg: 5.6517ms
+                      out_u8_median_blur: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 2246.9773ms, avg: 2.2470ms
                                         H=1024, W=1024, ksz=15, ch=3
-                   out_u8_median_blur_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 128643.4333ms, avg: 128.6434ms
+                      out_u8_median_blur: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 26833.2162ms, avg: 26.8332ms
 ```

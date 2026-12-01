@@ -248,15 +248,6 @@ for H, W in Sizes:
     # 不带统计信息的测试
     run_benchmark(lib.connectedComponent, a, 'connectedComponent-4', 4, out, with_stats=False)
     run_benchmark(lib.connectedComponent, a, 'connectedComponent-8', 8, out, with_stats=False)
-    
-    # 带统计信息的测试 (基础版本)
-    out.zero_()
-    stats.zero_()
-    run_benchmark(lib.connectedComponentWithStats, a, 'WithStats-4 (basic)', 4, out, stats, with_stats=True)
-    
-    out.zero_()
-    stats.zero_()
-    run_benchmark(lib.connectedComponentWithStats, a, 'WithStats-8 (basic)', 8, out, stats, with_stats=True)
 
     # 带统计信息的测试 (优化版本)
     out.zero_()
@@ -266,14 +257,5 @@ for H, W in Sizes:
     out.zero_()
     stats.zero_()
     run_benchmark(lib.connectedComponentWithStatsOptimized, a, 'WithStats-8 (optimized)', 8, out, stats, with_stats=True)
-
-    # 带统计信息的测试 (优化版本)
-    out.zero_()
-    stats.zero_()
-    run_benchmark(lib.connectedComponentWithStatsOptimizedFast, a, 'WithStats-4 (optimized-fast)', 4, out, stats, with_stats=True)
-    
-    out.zero_()
-    stats.zero_()
-    run_benchmark(lib.connectedComponentWithStatsOptimizedFast, a, 'WithStats-8 (optimized-fast)', 8, out, stats, with_stats=True)
 
     print("-" * 100)

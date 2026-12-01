@@ -4,9 +4,8 @@
 
 包含以下内容：
 
-- [x] integral_u8 (uint8 输入积分图，输出 uint32)
-- [x] integral_f32 (float32 输入积分图，输出 float32)
-- [x] integral_cuda (行/列前缀和积分图)
+- [x] integral_u8 (uint8 输入并行扫描积分图，输出 uint32)
+- [x] integral_f32 (float32 输入 double 精度扫描积分图，消除大尺寸累加误差)
 
 ## 测试
 
@@ -28,30 +27,30 @@ python3 integral.py
 ```
 -------------------------------------------------------------------------------------
                                         H=1024, W=1024, ch=1
-                                 out_f32: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0577%, 1e-6: 98.5%, max_diff: 0.00236985, iters: 100, time: 63.2119ms, avg: 0.6321ms
-                                  out_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 100, time: 46.3028ms, avg: 0.4630ms
+                                 out_f32: passed: 1e-4, 1e-1: 0%, 1e-3: 0%, 1e-6: 65.3%, max_diff: 6.09667322e-05, iters: 100, time: 20.1628ms, avg: 0.2016ms
+                                  out_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 100, time: 6.2006ms, avg: 0.0620ms
                                         H=1024, W=1024, ch=3
-                                 out_f32: passed: 1e-2, 1e-1: 0%, 1e-3: 0.268%, 1e-6: 98.6%, max_diff: 0.00303244, iters: 100, time: 210.8459ms, avg: 2.1085ms
-                                  out_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 100, time: 206.0318ms, avg: 2.0603ms
+                                 out_f32: passed: 1e-4, 1e-1: 0%, 1e-3: 0%, 1e-6: 72.4%, max_diff: 6.10339634e-05, iters: 100, time: 36.0429ms, avg: 0.3604ms
+                                  out_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 100, time: 12.2077ms, avg: 0.1221ms
 -------------------------------------------------------------------------------------
                                         H=1024, W=2048, ch=1
-                                 out_f32: passed: 1e-2, 1e-1: 0%, 1e-3: 3.96%, 1e-6: 99%, max_diff: 0.00360874, iters: 100, time: 98.2618ms, avg: 0.9826ms
-                                  out_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 100, time: 94.8749ms, avg: 0.9487ms
+                                 out_f32: passed: 1e-4, 1e-1: 0%, 1e-3: 0%, 1e-6: 69%, max_diff: 6.10092322e-05, iters: 100, time: 27.8225ms, avg: 0.2782ms
+                                  out_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 100, time: 10.7293ms, avg: 0.1073ms
                                         H=1024, W=2048, ch=3
-                                 out_f32: passed: 1e-2, 1e-1: 0%, 1e-3: 4.43%, 1e-6: 99%, max_diff: 0.00355384, iters: 100, time: 335.9370ms, avg: 3.3594ms
-                                  out_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 100, time: 323.1165ms, avg: 3.2312ms
+                                 out_f32: passed: 1e-4, 1e-1: 0%, 1e-3: 0%, 1e-6: 74.8%, max_diff: 0.00012204, iters: 100, time: 59.8707ms, avg: 0.5987ms
+                                  out_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 100, time: 16.9411ms, avg: 0.1694ms
 -------------------------------------------------------------------------------------
                                         H=2048, W=1024, ch=1
-                                 out_f32: passed: 1e-2, 1e-1: 0%, 1e-3: 1.4%, 1e-6: 99.1%, max_diff: 0.00381245, iters: 100, time: 92.7718ms, avg: 0.9277ms
-                                  out_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 100, time: 90.4710ms, avg: 0.9047ms
+                                 out_f32: passed: 1e-4, 1e-1: 0%, 1e-3: 0%, 1e-6: 84.9%, max_diff: 0.00012207, iters: 100, time: 39.2737ms, avg: 0.3927ms
+                                  out_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 100, time: 17.5798ms, avg: 0.1758ms
                                         H=2048, W=1024, ch=3
-                                 out_f32: passed: 1e-2, 1e-1: 0%, 1e-3: 4.4%, 1e-6: 99.1%, max_diff: 0.00429843, iters: 100, time: 308.7571ms, avg: 3.0876ms
-                                  out_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 100, time: 303.2377ms, avg: 3.0324ms
+                                 out_f32: passed: 1e-4, 1e-1: 0%, 1e-3: 0%, 1e-6: 79.6%, max_diff: 0.00012206, iters: 100, time: 69.5443ms, avg: 0.6954ms
+                                  out_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 100, time: 23.2818ms, avg: 0.2328ms
 -------------------------------------------------------------------------------------
                                         H=2048, W=2048, ch=1
-                                 out_f32: passed: 1e-2, 1e-1: 0%, 1e-3: 20.1%, 1e-6: 99.4%, max_diff: 0.00641521, iters: 100, time: 128.5458ms, avg: 1.2855ms
-                                  out_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 100, time: 125.1912ms, avg: 1.2519ms
+                                 out_f32: passed: 1e-4, 1e-1: 0%, 1e-3: 0%, 1e-6: 78.5%, max_diff: 0.00012207, iters: 100, time: 52.6178ms, avg: 0.5262ms
+                                  out_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 100, time: 20.2224ms, avg: 0.2022ms
                                         H=2048, W=2048, ch=3
-                                 out_f32: passed: 1e-2, 1e-1: 0%, 1e-3: 10.5%, 1e-6: 99.4%, max_diff: 0.01067869, iters: 100, time: 439.6591ms, avg: 4.3966ms
-                                  out_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 100, time: 428.2954ms, avg: 4.2830ms
+                                 out_f32: passed: 1e-4, 1e-1: 0%, 1e-3: 0%, 1e-6: 81.4%, max_diff: 0.00012207, iters: 100, time: 115.6020ms, avg: 1.1560ms
+                                  out_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 100, time: 32.6853ms, avg: 0.3269ms
 ```

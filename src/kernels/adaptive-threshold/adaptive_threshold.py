@@ -152,13 +152,13 @@ def run_benchmark(
     # warmup
     if percentage is not None:
         for i in range(warmup):
-            perf_func(a, mean, out, maxval, ksz, percentage)
+            perf_func(a, mean, out, maxval, ksz, percentage, threshold_type == cv2.THRESH_BINARY_INV)
     elif weights is None:
         for i in range(warmup):
-            perf_func(a, mean, out, maxval, ksz, delta)
+            perf_func(a, mean, out, maxval, ksz, delta, threshold_type == cv2.THRESH_BINARY_INV)
     else:
         for i in range(warmup):
-            perf_func(a, mean, out, weights, maxval, ksz, delta)
+            perf_func(a, mean, out, weights, maxval, ksz, delta, threshold_type == cv2.THRESH_BINARY_INV)
     
     torch.cuda.synchronize()
     
@@ -166,13 +166,13 @@ def run_benchmark(
     
     if percentage is not None:
         for i in range(iters):
-            perf_func(a, mean, out, maxval, ksz, percentage)
+            perf_func(a, mean, out, maxval, ksz, percentage, threshold_type == cv2.THRESH_BINARY_INV)
     elif weights is None:
         for i in range(iters):
-            perf_func(a, mean, out, maxval, ksz, delta)
+            perf_func(a, mean, out, maxval, ksz, delta, threshold_type == cv2.THRESH_BINARY_INV)
     else:
         for i in range(iters):
-            perf_func(a, mean, out, weights, maxval, ksz, delta)
+            perf_func(a, mean, out, weights, maxval, ksz, delta, threshold_type == cv2.THRESH_BINARY_INV)
         
     torch.cuda.synchronize()
     
@@ -214,8 +214,7 @@ Ws = [1024]
 # Ks = [3, 5, 7, 9, 15]
 Ks = [3, 9, 15]
 
-# methods = ['ADAPTIVE_THRESH_MEAN_C', 'ADAPTIVE_THRESH_GAUSSIAN_C', 'PERCENTAGE']
-methods = ['PERCENTAGE']
+methods = ['ADAPTIVE_THRESH_MEAN_C', 'ADAPTIVE_THRESH_GAUSSIAN_C', 'PERCENTAGE']
 
 Sizes = [(H, W, ksz) for H in Hs for W in Ws for ksz in Ks]
 for method in methods:
@@ -231,52 +230,47 @@ for method in methods:
             weights = None
         else:
             method_val = eval(f'cv2.{method}')
-            weights = compute_gaussian_kernel_opencv(ksz)
+            weights = torch.from_numpy(cv2.getGaussianKernel(ksz, 0, cv2.CV_32F).flatten()).cuda().contiguous()
 
         a = torch.randint(0, 256, (H, W), dtype=torch.uint8).cuda().contiguous()
-        if method == 'PERCENTAGE':
-            mean = torch.zeros_like(a, dtype=torch.uint32).cuda().contiguous()
-        else:
-            mean = torch.zeros_like(a, dtype=torch.uint8).cuda().contiguous()
+        tmp_dtype = torch.float32 if method == 'ADAPTIVE_THRESH_GAUSSIAN_C' else torch.int32
+        mean = torch.zeros_like(a, dtype=tmp_dtype).cuda().contiguous()
         out = torch.zeros((H, W), dtype=torch.uint8).cuda().contiguous()
         
         if method == 'PERCENTAGE':
-            run_benchmark(lib.adaptive_threshold_binary_uint8_t_uint32_t_percentage, 
+            run_benchmark(lib.adaptive_threshold_percentage, 
                 a, mean, ksz, 255, "u8_adaptive_threshold_percentage", out, threshold_type=cv2.THRESH_BINARY, percentage=percentage)
-            run_benchmark(lib.adaptive_threshold_binary_inv_uint8_t_uint32_t_percentage, 
+            run_benchmark(lib.adaptive_threshold_percentage, 
                 a, mean, ksz, 255, "u8_adaptive_threshold_percentage_inv", out, threshold_type=cv2.THRESH_BINARY_INV, percentage=percentage)
         elif method_val == cv2.ADAPTIVE_THRESH_MEAN_C:
-            run_benchmark(lib.adaptive_threshold_binary_uint8_t_float_mean, 
-                a, mean, ksz, 255, "u8_adaptive_threshold", out, method=method_val, threshold_type=cv2.THRESH_BINARY, delta=delta)
-            run_benchmark(lib.adaptive_threshold_binary_inv_uint8_t_float_mean, 
-                    a, mean, ksz, 255, "u8_adaptive_threshold_inv", out, method=method_val, threshold_type=cv2.THRESH_BINARY_INV, delta=delta)
+            run_benchmark(lib.adaptive_threshold_mean, 
+                a, mean, ksz, 255, "u8_adaptive_threshold_mean", out, method=method_val, threshold_type=cv2.THRESH_BINARY, delta=delta)
+            run_benchmark(lib.adaptive_threshold_mean, 
+                a, mean, ksz, 255, "u8_adaptive_threshold_mean_inv", out, method=method_val, threshold_type=cv2.THRESH_BINARY_INV, delta=delta)
         elif method_val == cv2.ADAPTIVE_THRESH_GAUSSIAN_C:
-            run_benchmark(lib.adaptive_threshold_binary_uint8_t_float_gaussian, 
-                a, mean, ksz, 255, "u8_adaptive_threshold", out, weights, method=method_val, threshold_type=cv2.THRESH_BINARY, delta=delta)
-            run_benchmark(lib.adaptive_threshold_binary_inv_uint8_t_float_gaussian, 
-                    a, mean, ksz, 255, "u8_adaptive_threshold_inv", out, weights, method=method_val, threshold_type=cv2.THRESH_BINARY_INV, delta=delta)
+            run_benchmark(lib.adaptive_threshold_gaussian, 
+                a, mean, ksz, 255, "u8_adaptive_threshold_gaussian", out, weights, method=method_val, threshold_type=cv2.THRESH_BINARY, delta=delta)
+            run_benchmark(lib.adaptive_threshold_gaussian, 
+                a, mean, ksz, 255, "u8_adaptive_threshold_gaussian_inv", out, weights, method=method_val, threshold_type=cv2.THRESH_BINARY_INV, delta=delta)
         
         print(" " * 40 + f"H={H}, W={W}, ksz={ksz}, ch=3, method={method}")
 
         a = torch.randint(0, 256, (H, W, 3), dtype=torch.uint8).cuda().contiguous()
-        if method == 'PERCENTAGE':
-            mean = torch.zeros_like(a, dtype=torch.uint32).cuda().contiguous()
-        else:
-            mean = torch.zeros_like(a, dtype=torch.uint8).cuda().contiguous()
+        mean = torch.zeros_like(a, dtype=tmp_dtype).cuda().contiguous()
         out = torch.zeros((H, W, 3), dtype=torch.uint8).cuda().contiguous()
         
         if method == 'PERCENTAGE':
-            run_benchmark(lib.adaptive_threshold_binary_uint8_t_uint32_t_percentage, 
+            run_benchmark(lib.adaptive_threshold_percentage, 
                 a, mean, ksz, 255, "u8_adaptive_threshold_percentage", out, threshold_type=cv2.THRESH_BINARY, percentage=percentage)
-            run_benchmark(lib.adaptive_threshold_binary_inv_uint8_t_uint32_t_percentage, 
+            run_benchmark(lib.adaptive_threshold_percentage, 
                 a, mean, ksz, 255, "u8_adaptive_threshold_percentage_inv", out, threshold_type=cv2.THRESH_BINARY_INV, percentage=percentage)
         elif method_val == cv2.ADAPTIVE_THRESH_MEAN_C:
-            run_benchmark(lib.adaptive_threshold_binary_uint8_t_float_mean, 
-                a, mean, ksz, 255, "u8_adaptive_threshold", out, method=method_val, threshold_type=cv2.THRESH_BINARY, delta=delta)
-            run_benchmark(lib.adaptive_threshold_binary_inv_uint8_t_float_mean, 
-                a, mean, ksz, 255, "u8_adaptive_threshold_inv", out, method=method_val, threshold_type=cv2.THRESH_BINARY_INV, delta=delta)
+            run_benchmark(lib.adaptive_threshold_mean, 
+                a, mean, ksz, 255, "u8_adaptive_threshold_mean", out, method=method_val, threshold_type=cv2.THRESH_BINARY, delta=delta)
+            run_benchmark(lib.adaptive_threshold_mean, 
+                a, mean, ksz, 255, "u8_adaptive_threshold_mean_inv", out, method=method_val, threshold_type=cv2.THRESH_BINARY_INV, delta=delta)
         elif method_val == cv2.ADAPTIVE_THRESH_GAUSSIAN_C:
-            run_benchmark(lib.adaptive_threshold_binary_uint8_t_float_gaussian, 
-                a, mean, ksz, 255, "u8_adaptive_threshold", out, weights, method=method_val, threshold_type=cv2.THRESH_BINARY, delta=delta)
-            run_benchmark(lib.adaptive_threshold_binary_inv_uint8_t_float_gaussian, 
-                a, mean, ksz, 255, "u8_adaptive_threshold_inv", out, weights, method=method_val, threshold_type=cv2.THRESH_BINARY_INV, delta=delta)
+            run_benchmark(lib.adaptive_threshold_gaussian, 
+                a, mean, ksz, 255, "u8_adaptive_threshold_gaussian", out, weights, method=method_val, threshold_type=cv2.THRESH_BINARY, delta=delta)
+            run_benchmark(lib.adaptive_threshold_gaussian, 
+                a, mean, ksz, 255, "u8_adaptive_threshold_gaussian_inv", out, weights, method=method_val, threshold_type=cv2.THRESH_BINARY_INV, delta=delta)

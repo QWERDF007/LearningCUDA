@@ -4,9 +4,9 @@
 
 包含以下内容：
 
-- [x] erode / dilate (基础版、无分支版、共享内存版)
-- [x] erode_separable / dilate_separable (行列分离及共享内存、vec4、转置优化版本)
-- [x] morphologyEx (开闭运算、顶帽/黑帽、形态学梯度、击中击不中)
+- [x] morphology_erode / morphology_dilate (可分离 1D 共享内存 + uchar4 + 转置写合并最优实现)
+- [x] morphology_open / morphology_close / morphology_tophat / morphology_blackhat (转置域直连减少 50% 转置 + 128-bit __vsubus4 差值)
+- [x] morphology_gradient / morphology_hitmiss (可分离梯度 + 结构元素击中击不中变换)
 
 ## 测试
 
@@ -28,8 +28,15 @@ python3 morphology.py
 ```
 -------------------------------------------------------------------------------------
                                         H=4096, W=4096, K=11
+              MORPH_ERODE: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 279.7494ms, avg: 0.2797ms
+             MORPH_DILATE: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 287.8149ms, avg: 0.2878ms
+               MORPH_OPEN: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 477.5808ms, avg: 0.4776ms
+              MORPH_CLOSE: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 478.3127ms, avg: 0.4783ms
+             MORPH_TOPHAT: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 536.1412ms, avg: 0.5361ms
+           MORPH_BLACKHAT: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 537.0581ms, avg: 0.5371ms
+           MORPH_GRADIENT: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 627.9557ms, avg: 0.6280ms
 [[ 0  1  0]
  [-1  1 -1]
  [ 0 -1  0]]
-            MORPH_HITMISS: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 283.0093ms, avg: 0.2830ms
+            MORPH_HITMISS: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 317.3289ms, avg: 0.3173ms
 ```

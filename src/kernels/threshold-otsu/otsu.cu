@@ -1,37 +1,5 @@
 #include "common.cuh"
 
-__global__ void histogram_shared_kernel(uint8_t *img, uint32_t *global_hist, const int N)
-{
-    // shared histogram 256 bins
-    __shared__ uint32_t s_hist[256];
-
-    const int tid = threadIdx.x;
-    // initialize shared hist (threads step through bins)
-    for (int i = tid; i < 256; i += blockDim.x)
-    {
-        s_hist[i] = 0u;
-    }
-    __syncthreads();
-
-    // each thread processes multiple pixels in strided loop
-    int idx    = blockIdx.x * blockDim.x + threadIdx.x;
-    int stride = blockDim.x * gridDim.x;
-    for (int i = idx; i < N; i += stride)
-    {
-        uint8_t v = img[i];
-        atomicAdd(&s_hist[v], 1u);
-    }
-    __syncthreads();
-
-    // merge shared histogram into global histogram (threads cooperatively)
-    for (int i = tid; i < 256; i += blockDim.x)
-    {
-        uint32_t val = s_hist[i];
-        if (val)
-            atomicAdd(&global_hist[i], val);
-    }
-}
-
 template<int BLOCK_SIZE>
 __global__ void histogram_u8x4_warp_kernel(const uint8_t *__restrict__ in, int32_t *__restrict__ out, const int N)
 {
@@ -204,105 +172,65 @@ __global__ void otsu_gpu_kernel(const uint32_t *hists, int *threshold)
     }
 }
 
-__global__ void threshold_kernel(uint8_t *src, uint8_t *dst, int *thresh, const uint8_t maxval, const int N)
+__global__ void threshold_u8x16_kernel(const uint8_t *__restrict__ src, uint8_t *__restrict__ dst,
+                                       const int *__restrict__ thresh_ptr, const uint8_t maxval, const int N)
 {
-    int idx = blockIdx.x * blockDim.x + threadIdx.x;
-    if (idx >= N)
-        return;
-    dst[idx] = src[idx] > thresh[0] ? maxval : 0;
-}
-
-__global__ void threshold_u8x4_kernel(uint8_t *src, uint8_t *dst, int *thresh, const uint8_t maxval, const int N)
-{
-    int idx = 4 * (blockIdx.x * blockDim.x + threadIdx.x);
+    const int vec_idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int idx     = vec_idx * 16;
     if (idx >= N)
         return;
 
-    // 检查是否有足够的像素进行向量化处理
-    if (idx + 3 < N)
+    const uint8_t th = static_cast<uint8_t>(*thresh_ptr);
+    if (idx + 16 <= N)
     {
-        // 完整的4像素向量化处理
-        uchar4 in4 = *reinterpret_cast<uchar4 *>(&src[idx]);
-        uchar4 out4;
-
-        out4.x = in4.x > thresh[0] ? maxval : 0;
-        out4.y = in4.y > thresh[0] ? maxval : 0;
-        out4.z = in4.z > thresh[0] ? maxval : 0;
-        out4.w = in4.w > thresh[0] ? maxval : 0;
-
-        *reinterpret_cast<uchar4 *>(&dst[idx]) = out4;
+        uint8_t in_pack[16], out_pack[16];
+        *reinterpret_cast<uint4 *>(in_pack) = reinterpret_cast<const uint4 *>(src)[vec_idx];
+#pragma unroll
+        for (int i = 0; i < 16; ++i)
+        {
+            out_pack[i] = in_pack[i] > th ? maxval : 0;
+        }
+        reinterpret_cast<uint4 *>(dst)[vec_idx] = *reinterpret_cast<uint4 *>(out_pack);
     }
     else
     {
-        // 处理剩余的像素（不足4个的情况）
-        for (int i = 0; i < 4 && (idx + i) < N; i++)
+        for (int i = idx; i < N; ++i)
         {
-            dst[idx + i] = src[idx + i] > thresh[0] ? maxval : 0;
+            dst[i] = src[i] > th ? maxval : 0;
         }
     }
 }
 
-// Python绑定函数
 void threshold_otsu_u8(torch::Tensor src, torch::Tensor dst, torch::Tensor thresh, const uint8_t maxval)
 {
     CHECK_TORCH_TENSOR_DTYPE(src, torch::kUInt8)
     CHECK_TORCH_TENSOR_DTYPE(dst, torch::kUInt8)
     CHECK_TORCH_TENSOR_DEVICE(src)
     CHECK_TORCH_TENSOR_DEVICE(dst)
+    CHECK_TORCH_TENSOR_SAME_SIZE(src, dst)
 
-    auto          options = torch::TensorOptions().dtype(torch::kUInt32).device(torch::kCUDA, 0);
+    auto          options = torch::TensorOptions().dtype(torch::kUInt32).device(src.device());
     torch::Tensor hists   = torch::zeros({256}, options);
 
-    const int H = src.size(0);
-    const int W = src.size(1);
-    const int N = H * W;
+    const int N = static_cast<int>(src.numel());
 
-    dim3 blocks(THREADS);
-    dim3 grids(divUp(N, THREADS));
-    histogram_shared_kernel<<<grids, blocks>>>(reinterpret_cast<uint8_t *>(src.data_ptr()),
-                                               reinterpret_cast<uint32_t *>(hists.data_ptr()), N);
+    const int block    = THREADS;
+    const int min_grid = divUp(N, block * 4);
+    const int max_grid = 128 * 4;
+    const int grid     = (min_grid < max_grid) ? min_grid : max_grid;
 
-    otsu_gpu_kernel<<<1, 256>>>(reinterpret_cast<uint32_t *>(hists.data_ptr()),
-                                reinterpret_cast<int *>(thresh.data_ptr()));
-    threshold_kernel<<<grids, blocks>>>(reinterpret_cast<uint8_t *>(src.data_ptr()),
-                                        reinterpret_cast<uint8_t *>(dst.data_ptr()),
-                                        reinterpret_cast<int *>(thresh.data_ptr()), maxval, N);
-}
+    histogram_u8x4_warp_kernel<THREADS>
+        <<<max(1, grid), block>>>(src.data_ptr<uint8_t>(), reinterpret_cast<int32_t *>(hists.data_ptr()), N);
 
-void threshold_otsu_u8_warp(torch::Tensor src, torch::Tensor dst, torch::Tensor thresh, const uint8_t maxval)
-{
-    CHECK_TORCH_TENSOR_DTYPE(src, torch::kUInt8)
-    CHECK_TORCH_TENSOR_DTYPE(dst, torch::kUInt8)
-    CHECK_TORCH_TENSOR_DEVICE(src)
-    CHECK_TORCH_TENSOR_DEVICE(dst)
+    otsu_gpu_kernel<<<1, 256>>>(hists.data_ptr<uint32_t>(), thresh.data_ptr<int>());
 
-    auto          options = torch::TensorOptions().dtype(torch::kUInt32).device(torch::kCUDA, 0);
-    torch::Tensor hists   = torch::zeros({256}, options);
-
-    const int H = src.size(0);
-    const int W = src.size(1);
-    const int N = H * W;
-
-    const int elements_per_thread = 4;
-    const int block               = THREADS;
-    const int min_grid            = divUp(N, block * elements_per_thread);
-    const int max_grid            = 128 * 4; // SM数量的4倍，经验值
-    const int grid                = (min_grid < max_grid) ? min_grid : max_grid;
-
-    histogram_u8x4_warp_kernel<THREADS><<<grid, block>>>(reinterpret_cast<const uint8_t *>(src.data_ptr()),
-                                                         reinterpret_cast<int32_t *>(hists.data_ptr()), N);
-
-    dim3 blocks(THREADS / 4);
-    dim3 grids(divUp(N, THREADS));
-    otsu_gpu_kernel<<<1, 256>>>(reinterpret_cast<uint32_t *>(hists.data_ptr()),
-                                reinterpret_cast<int *>(thresh.data_ptr()));
-    threshold_u8x4_kernel<<<grids, blocks>>>(reinterpret_cast<uint8_t *>(src.data_ptr()),
-                                             reinterpret_cast<uint8_t *>(dst.data_ptr()),
-                                             reinterpret_cast<int *>(thresh.data_ptr()), maxval, N);
+    dim3 th_block(THREADS);
+    dim3 th_grid(divUp(N, THREADS * 16));
+    threshold_u8x16_kernel<<<th_grid, th_block>>>(src.data_ptr<uint8_t>(), dst.data_ptr<uint8_t>(),
+                                                  thresh.data_ptr<int>(), maxval, N);
 }
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
 {
     TORCH_BINDING_COMMON_EXTENSION(threshold_otsu_u8)
-    TORCH_BINDING_COMMON_EXTENSION(threshold_otsu_u8_warp)
 }

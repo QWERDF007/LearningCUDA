@@ -157,11 +157,7 @@ for H, W in Sizes:
     c_u8 = torch.randint(0, 256, (H, W), dtype=torch.uint8).cuda().contiguous()
     
     # 运行uint8类型的性能基准测试
-    run_benchmark(lib.elementwise_add_u8, a_u8, b_u8, "u8", c_u8)
-    run_benchmark(lib.elementwise_add_u8x4, a_u8, b_u8, "u8x4", c_u8)
-    run_benchmark(lib.elementwise_add_u8x4v, a_u8, b_u8, "u8x4v", c_u8)
     run_benchmark(lib.elementwise_add_u8x16_pack, a_u8, b_u8, "u8x16pack", c_u8)
-    run_benchmark(partial(torch.add, out=c_u8), a_u8, b_u8, "u8_torch")
 
     print("-" * 85)
 
@@ -174,23 +170,14 @@ for H, W in Sizes:
     c = torch.randn((H, W), dtype=torch.float32).cuda().contiguous()
     
     # 运行性能基准测试
-    run_benchmark(lib.elementwise_add_f32, a, b, "f32", c)
     run_benchmark(lib.elementwise_add_f32x4, a, b, "f32x4", c)
-    run_benchmark(partial(torch.add, out=c), a, b, "f32_torch")
     
     print("-" * 85)
 
     a_f16 = a.half().contiguous()
     b_f16 = b.half().contiguous()
     c_f16 = c.half().contiguous()
-    run_benchmark(lib.elementwise_add_f16, a_f16, b_f16, "f16", c_f16)
-    run_benchmark(lib.elementwise_add_f16x2, a_f16, b_f16, "f16x2", c_f16)
-    run_benchmark(lib.elementwise_add_f16x8, a_f16, b_f16, "f16x8", c_f16)
     run_benchmark(lib.elementwise_add_f16x8_pack, a_f16, b_f16, "f16x8pack", c_f16)
-
-    # 使用PyTorch内置的torch.add函数作为性能基准对比
-    # partial函数用于预设输出张量参数，使其与自定义kernel函数接口保持一致
-    run_benchmark(partial(torch.add, out=c_f16), a_f16, b_f16, "f16_torch")
     
     print("-" * 85)
 

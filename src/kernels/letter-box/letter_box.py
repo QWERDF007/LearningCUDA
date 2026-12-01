@@ -164,13 +164,11 @@ for H, W, S in Sizes:
 
     a = torch.randint(0, 256, (H, W), dtype=torch.uint8).cuda().contiguous()
     run_benchmark(lib.img_letter_box, a, dH, dW, "letter_box_cuda")
-    run_benchmark(lib.img_letter_box_shared, a, dH, dW, "letter_box_cuda_shared")
     
     print(" " * 40 + f"dH={dH}, dW={dW}, ch=3")
 
     a = torch.randint(0, 256, (H, W, 3), dtype=torch.uint8).cuda().contiguous()
     run_benchmark(lib.img_letter_box, a, dH, dW, "letter_box_cuda")
-    run_benchmark(lib.img_letter_box_shared, a, dH, dW, "letter_box_cuda_shared")
     
     print("-" * 85)
     

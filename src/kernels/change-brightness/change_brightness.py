@@ -128,8 +128,7 @@ for H, W in Sizes:
     a = torch.randint(0, 256, (H, W), dtype=torch.uint8).cuda().contiguous()
     out = torch.zeros_like(a).cuda().contiguous()
 
-    run_benchmark(lib.change_brightness_uint8_t_float, a, alpha, beta, 'u8_float', out)
-    run_benchmark(lib.change_brightness_uint8_t_double, a, alpha, beta, 'u8_double', out)
+    run_benchmark(lib.change_brightness_uint8_t, a, alpha, beta, 'u8', out)
 
     print("-" * 85)
 
@@ -138,7 +137,6 @@ for H, W in Sizes:
     a = torch.randint(0, 256, (H, W, 3), dtype=torch.uint8).cuda().contiguous()
     out = torch.zeros_like(a).cuda().contiguous()
 
-    run_benchmark(lib.change_brightness_uint8_t_float, a, alpha, beta, 'u8_float', out)
-    run_benchmark(lib.change_brightness_uint8_t_double, a, alpha, beta, 'u8_double', out)
+    run_benchmark(lib.change_brightness_uint8_t, a, alpha, beta, 'u8', out)
     
     print("-" * 85)

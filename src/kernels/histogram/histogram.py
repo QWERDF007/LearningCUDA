@@ -129,14 +129,7 @@ for H, W in Sizes:
 
     
     # 运行uint8类型的性能基准测试
-    run_benchmark(lib.histogram_u8, a, bins, "u8")
-    run_benchmark(lib.histogram_u8x4, a, bins, "u8x4")
-    run_benchmark(lib.histogram_u8_2D, a, bins, "u8_2D")
-    run_benchmark(lib.histogram_u8x4_2D, a, bins, "u8x4_2D")
-    run_benchmark(lib.histogram_u8x4_shared, a, bins, "u8x4_shared")
     run_benchmark(lib.histogram_u8x4_warp, a, bins, "u8x4_warp")
-    # 修复torch.histc的调用：需要转换为float类型，并且范围应该是[0, 256)而不是[0, 255]
-    run_benchmark(partial(torch.histc, bins=bins, min=0.0, max=256.0), a.float(), bins, "u8_torch")
 
     print("-" * 85)
 
@@ -147,7 +140,6 @@ for H, W in Sizes:
     a = torch.randint(0, 1000, (H, W), dtype=torch.int32).cuda().contiguous()
     bins = a.max().item() + 1
 
-    run_benchmark(lib.histogram_i32, a, bins, "i32")
     run_benchmark(lib.histogram_i32x4, a, bins, "i32x4")
 
     print("-" * 85)

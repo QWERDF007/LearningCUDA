@@ -128,7 +128,7 @@ def Conv2DFT(img: np.ndarray,
         h, w = img.shape[0], img.shape[1]
 
     convRes = conv[r0:r0 + h, c0:c0 + w]
-    convRes = np.clip(convRes, 0, 255)
+    convRes = np.clip(np.round(convRes), 0, 255)
     convRes = convRes.astype(np.uint8)
     return convRes
 
@@ -147,18 +147,21 @@ def run_benchmark(
     用于测量CUDA核函数的执行时间性能
     """
 
-    kernel_tensor = torch.from_numpy(kernel).cuda().contiguous()
-    KH, KW = kernel_tensor.shape[:2]
+    KH, KW = kernel.shape[:2]
+    nz_y, nz_x = np.nonzero(kernel)
+    dy_tensor = torch.from_numpy((nz_y - KH // 2).astype(np.int32)).cuda().contiguous()
+    dx_tensor = torch.from_numpy((nz_x - KW // 2).astype(np.int32)).cuda().contiguous()
+    w_tensor = torch.from_numpy(kernel[nz_y, nz_x].astype(np.float32)).cuda().contiguous()
     # warmup
     for i in range(warmup):
-        perf_func(a, out, kernel_tensor, KH, KW)
+        perf_func(a, out, dy_tensor, dx_tensor, w_tensor)
     
     torch.cuda.synchronize()
     
     start = time.time()
 
     for i in range(iters):
-        perf_func(a, out, kernel_tensor, KH, KW)
+        perf_func(a, out, dy_tensor, dx_tensor, w_tensor)
         
     torch.cuda.synchronize()
     

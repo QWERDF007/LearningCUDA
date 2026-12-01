@@ -3,7 +3,9 @@
 ## 介绍
 
 包含以下内容：
-- [x] sep_filter2d
+
+- [x] sep_filter2D (2D 32x8 Block 可分离二维滤波)
+- [x] laplacian (融合二pass int32 精确累加 Laplacian 核，消除中间 uint8/int16 截断误差)
 
 ## 测试
 
@@ -25,36 +27,30 @@ python3 sep_filter2d.py
 ```
 -------------------------------------------------------------------------------------
                                         H=4096, W=4096, K=1, ch=1
-                 sobel  X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 265.0192ms, avg: 0.2650ms
-                 sobel  Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 278.6667ms, avg: 0.2787ms
-                 sobel XY: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 319.5620ms, avg: 0.3196ms
+                  sobel X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 270.2966ms, avg: 0.2703ms
+                  sobel Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 284.8661ms, avg: 0.2849ms
+                 sobel XY: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 313.0505ms, avg: 0.3131ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=4096, K=3, ch=1
-                 sobel  X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 320.8034ms, avg: 0.3208ms
-                 sobel  Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 320.5860ms, avg: 0.3206ms
-                 sobel XY: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 320.0595ms, avg: 0.3201ms
-                 scharr X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 321.5935ms, avg: 0.3216ms
-                 scharr Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 319.8190ms, avg: 0.3198ms
+                  sobel X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 312.8111ms, avg: 0.3128ms
+                  sobel Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 312.2268ms, avg: 0.3122ms
+                 sobel XY: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 314.8289ms, avg: 0.3148ms
+                 scharr X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 313.8463ms, avg: 0.3138ms
+                 scharr Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 311.3899ms, avg: 0.3114ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=4096, K=5, ch=1
-                 sobel  X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 388.0975ms, avg: 0.3881ms
-                 sobel  Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 385.4644ms, avg: 0.3855ms
-                 sobel XY: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 388.2511ms, avg: 0.3883ms
--------------------------------------------------------------------------------------
-            laplacian i16: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 895.8902ms, avg: 0.8959ms
-            laplacian i32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 900.3446ms, avg: 0.9003ms
-            laplacian f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 866.9224ms, avg: 0.8669ms
+                  sobel X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 332.8907ms, avg: 0.3329ms
+                  sobel Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 329.4764ms, avg: 0.3295ms
+                 sobel XY: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 334.5242ms, avg: 0.3345ms
+                laplacian: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 502.0177ms, avg: 0.5020ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=4096, K=7, ch=1
-                 sobel  X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 497.5693ms, avg: 0.4976ms
-                 sobel  Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 495.1384ms, avg: 0.4951ms
-                 sobel XY: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 498.1899ms, avg: 0.4982ms
--------------------------------------------------------------------------------------
-            laplacian i16: 1e-1: 8.45%, 1e-3: 8.45%, 1e-6: 8.45%, max_diff: 32767.0, iters: 1000, time: 1120.9068ms, avg: 1.1209ms
-            laplacian i32: 1e-1: 0.196%, 1e-3: 0.196%, 1e-6: 0.196%, max_diff: 15402.0, iters: 1000, time: 1118.2985ms, avg: 1.1183ms
-            laplacian f32: 1e-1: 0.196%, 1e-3: 0.196%, 1e-6: 0.196%, max_diff: 15402.0, iters: 1000, time: 1081.4536ms, avg: 1.0815ms
+                  sobel X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 433.5048ms, avg: 0.4335ms
+                  sobel Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 431.6754ms, avg: 0.4317ms
+                 sobel XY: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 433.7771ms, avg: 0.4338ms
+                laplacian: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 645.5975ms, avg: 0.6456ms
 -------------------------------------------------------------------------------------
 ```

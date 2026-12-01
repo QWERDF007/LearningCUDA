@@ -4,8 +4,7 @@
 
 包含以下内容：
 
-- [x] letter_box_kernel (缩放 + padding + HWC->CHW + BGR->RGB)
-- [x] letter_box_shared_kernel (共享内存版本)
+- [x] img_letter_box (融合双线性缩放 + 边界常数填充 + BGR->RGB + HWC->CHW + 归一化)
 
 ## 测试
 
@@ -29,541 +28,433 @@ python3 letter_box.py
                                         H=320, W=318, S=0.3
 -------------------------------------------------------------------------------------
                                         dH=96, dW=95, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.7398ms, avg: 0.0077ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.7267ms, avg: 0.0077ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.5061ms, avg: 0.0075ms
                                         dH=96, dW=95, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.7910ms, avg: 0.0078ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.8354ms, avg: 0.0078ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.8728ms, avg: 0.0079ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=320, W=318, S=0.5
 -------------------------------------------------------------------------------------
                                         dH=160, dW=159, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.6110ms, avg: 0.0076ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.7062ms, avg: 0.0077ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.4894ms, avg: 0.0075ms
                                         dH=160, dW=159, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.5896ms, avg: 0.0076ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 8.0094ms, avg: 0.0080ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.5324ms, avg: 0.0075ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=320, W=318, S=0.9
 -------------------------------------------------------------------------------------
                                         dH=288, dW=286, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.6864ms, avg: 0.0077ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 12.7258ms, avg: 0.0127ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.4732ms, avg: 0.0075ms
                                         dH=288, dW=286, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.8948ms, avg: 0.0079ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 13.2093ms, avg: 0.0132ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.8607ms, avg: 0.0079ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=320, W=318, S=1.7
 -------------------------------------------------------------------------------------
                                         dH=544, dW=540, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0477%, 1e-6: 0.0477%, max_diff: 0.00392163, iters: 1000, time: 14.0324ms, avg: 0.0140ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0477%, 1e-6: 0.0477%, max_diff: 0.00392163, iters: 1000, time: 36.8450ms, avg: 0.0368ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0449%, 1e-6: 0.0449%, max_diff: 0.00392163, iters: 1000, time: 13.9852ms, avg: 0.0140ms
                                         dH=544, dW=540, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0499%, 1e-6: 0.0499%, max_diff: 0.00392163, iters: 1000, time: 16.7942ms, avg: 0.0168ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0499%, 1e-6: 0.0499%, max_diff: 0.00392163, iters: 1000, time: 39.2563ms, avg: 0.0393ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0465%, 1e-6: 0.0465%, max_diff: 0.00392163, iters: 1000, time: 16.6712ms, avg: 0.0167ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=320, W=318, S=2.0
 -------------------------------------------------------------------------------------
                                         dH=640, dW=636, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0747%, 1e-6: 0.0747%, max_diff: 0.00392163, iters: 1000, time: 18.7447ms, avg: 0.0187ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0747%, 1e-6: 0.0747%, max_diff: 0.00392163, iters: 1000, time: 48.1284ms, avg: 0.0481ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0801%, 1e-6: 0.0801%, max_diff: 0.00392163, iters: 1000, time: 18.5072ms, avg: 0.0185ms
                                         dH=640, dW=636, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0781%, 1e-6: 0.0781%, max_diff: 0.00392163, iters: 1000, time: 23.6716ms, avg: 0.0237ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0781%, 1e-6: 0.0781%, max_diff: 0.00392163, iters: 1000, time: 52.6290ms, avg: 0.0526ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0801%, 1e-6: 0.0801%, max_diff: 0.00392163, iters: 1000, time: 23.5822ms, avg: 0.0236ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=320, W=318, S=2.4
 -------------------------------------------------------------------------------------
                                         dH=768, dW=763, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0348%, 1e-6: 0.0348%, max_diff: 0.00392163, iters: 1000, time: 25.0125ms, avg: 0.0250ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0348%, 1e-6: 0.0348%, max_diff: 0.00392163, iters: 1000, time: 68.1574ms, avg: 0.0682ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0331%, 1e-6: 0.0331%, max_diff: 0.00392163, iters: 1000, time: 24.7674ms, avg: 0.0248ms
                                         dH=768, dW=763, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0326%, 1e-6: 0.0326%, max_diff: 0.00392163, iters: 1000, time: 33.0944ms, avg: 0.0331ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0326%, 1e-6: 0.0326%, max_diff: 0.00392163, iters: 1000, time: 75.8367ms, avg: 0.0758ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0328%, 1e-6: 0.0328%, max_diff: 0.00392163, iters: 1000, time: 32.8867ms, avg: 0.0329ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=320, W=611, S=0.3
 -------------------------------------------------------------------------------------
                                         dH=96, dW=183, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.5674ms, avg: 0.0076ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.5212ms, avg: 0.0075ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.4930ms, avg: 0.0075ms
                                         dH=96, dW=183, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.4415ms, avg: 0.0074ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.9954ms, avg: 0.0080ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.4248ms, avg: 0.0074ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=320, W=611, S=0.5
 -------------------------------------------------------------------------------------
                                         dH=160, dW=305, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.6210ms, avg: 0.0076ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 10.5665ms, avg: 0.0106ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.3273ms, avg: 0.0073ms
                                         dH=160, dW=305, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.7183ms, avg: 0.0077ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 10.8700ms, avg: 0.0109ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.4909ms, avg: 0.0075ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=320, W=611, S=0.9
 -------------------------------------------------------------------------------------
                                         dH=288, dW=549, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 9.4287ms, avg: 0.0094ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 21.5764ms, avg: 0.0216ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 9.3062ms, avg: 0.0093ms
                                         dH=288, dW=549, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 10.1335ms, avg: 0.0101ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 22.3956ms, avg: 0.0224ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 10.0427ms, avg: 0.0100ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=320, W=611, S=1.7
 -------------------------------------------------------------------------------------
                                         dH=544, dW=1038, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.043%, 1e-6: 0.043%, max_diff: 0.00392163, iters: 1000, time: 24.2417ms, avg: 0.0242ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.043%, 1e-6: 0.043%, max_diff: 0.00392163, iters: 1000, time: 63.9002ms, avg: 0.0639ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0455%, 1e-6: 0.0455%, max_diff: 0.00392163, iters: 1000, time: 23.9892ms, avg: 0.0240ms
                                         dH=544, dW=1038, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0467%, 1e-6: 0.0467%, max_diff: 0.00392163, iters: 1000, time: 32.0170ms, avg: 0.0320ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0467%, 1e-6: 0.0467%, max_diff: 0.00392163, iters: 1000, time: 71.7223ms, avg: 0.0717ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0495%, 1e-6: 0.0495%, max_diff: 0.00392163, iters: 1000, time: 31.6865ms, avg: 0.0317ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=320, W=611, S=2.0
 -------------------------------------------------------------------------------------
                                         dH=640, dW=1222, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.079%, 1e-6: 0.079%, max_diff: 0.00392163, iters: 1000, time: 33.3931ms, avg: 0.0334ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.079%, 1e-6: 0.079%, max_diff: 0.00392163, iters: 1000, time: 89.1764ms, avg: 0.0892ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0785%, 1e-6: 0.0785%, max_diff: 0.00392163, iters: 1000, time: 33.0911ms, avg: 0.0331ms
                                         dH=640, dW=1222, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.08%, 1e-6: 0.08%, max_diff: 0.00392163, iters: 1000, time: 42.6288ms, avg: 0.0426ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.08%, 1e-6: 0.08%, max_diff: 0.00392163, iters: 1000, time: 98.3539ms, avg: 0.0984ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0736%, 1e-6: 0.0736%, max_diff: 0.00392163, iters: 1000, time: 42.3737ms, avg: 0.0424ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=320, W=611, S=2.4
 -------------------------------------------------------------------------------------
                                         dH=768, dW=1466, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0312%, 1e-6: 0.0312%, max_diff: 0.00392163, iters: 1000, time: 47.9720ms, avg: 0.0480ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0312%, 1e-6: 0.0312%, max_diff: 0.00392163, iters: 1000, time: 126.6079ms, avg: 0.1266ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0342%, 1e-6: 0.0342%, max_diff: 0.00392163, iters: 1000, time: 47.6606ms, avg: 0.0477ms
                                         dH=768, dW=1466, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0348%, 1e-6: 0.0348%, max_diff: 0.00392163, iters: 1000, time: 59.4597ms, avg: 0.0595ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0348%, 1e-6: 0.0348%, max_diff: 0.00392163, iters: 1000, time: 138.5934ms, avg: 0.1386ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0335%, 1e-6: 0.0335%, max_diff: 0.00392163, iters: 1000, time: 59.0374ms, avg: 0.0590ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=320, W=700, S=0.3
 -------------------------------------------------------------------------------------
                                         dH=96, dW=210, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.7033ms, avg: 0.0077ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 8.7819ms, avg: 0.0088ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.3645ms, avg: 0.0074ms
                                         dH=96, dW=210, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.6342ms, avg: 0.0076ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 9.5987ms, avg: 0.0096ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.3988ms, avg: 0.0074ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=320, W=700, S=0.5
 -------------------------------------------------------------------------------------
                                         dH=160, dW=350, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.4089ms, avg: 0.0074ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 10.4756ms, avg: 0.0105ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.4434ms, avg: 0.0074ms
                                         dH=160, dW=350, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.9498ms, avg: 0.0079ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 10.8397ms, avg: 0.0108ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.7610ms, avg: 0.0078ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=320, W=700, S=0.9
 -------------------------------------------------------------------------------------
                                         dH=288, dW=630, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 10.2677ms, avg: 0.0103ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 23.8833ms, avg: 0.0239ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 10.0050ms, avg: 0.0100ms
                                         dH=288, dW=630, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 11.0354ms, avg: 0.0110ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 24.7231ms, avg: 0.0247ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 10.9537ms, avg: 0.0110ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=320, W=700, S=1.7
 -------------------------------------------------------------------------------------
                                         dH=544, dW=1190, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0568%, 1e-6: 0.0568%, max_diff: 0.00392163, iters: 1000, time: 27.4606ms, avg: 0.0275ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0568%, 1e-6: 0.0568%, max_diff: 0.00392163, iters: 1000, time: 75.0694ms, avg: 0.0751ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0551%, 1e-6: 0.0551%, max_diff: 0.00392163, iters: 1000, time: 27.3032ms, avg: 0.0273ms
                                         dH=544, dW=1190, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0576%, 1e-6: 0.0576%, max_diff: 0.00392163, iters: 1000, time: 35.9013ms, avg: 0.0359ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0576%, 1e-6: 0.0576%, max_diff: 0.00392163, iters: 1000, time: 83.2784ms, avg: 0.0833ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0565%, 1e-6: 0.0565%, max_diff: 0.00392163, iters: 1000, time: 35.7006ms, avg: 0.0357ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=320, W=700, S=2.0
 -------------------------------------------------------------------------------------
                                         dH=640, dW=1400, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0833%, 1e-6: 0.0833%, max_diff: 0.00392163, iters: 1000, time: 37.8790ms, avg: 0.0379ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0833%, 1e-6: 0.0833%, max_diff: 0.00392163, iters: 1000, time: 100.8141ms, avg: 0.1008ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0739%, 1e-6: 0.0739%, max_diff: 0.00392163, iters: 1000, time: 37.7142ms, avg: 0.0377ms
                                         dH=640, dW=1400, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0776%, 1e-6: 0.0776%, max_diff: 0.00392163, iters: 1000, time: 48.0161ms, avg: 0.0480ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0776%, 1e-6: 0.0776%, max_diff: 0.00392163, iters: 1000, time: 111.0675ms, avg: 0.1111ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0736%, 1e-6: 0.0736%, max_diff: 0.00392163, iters: 1000, time: 47.7586ms, avg: 0.0478ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=320, W=700, S=2.4
 -------------------------------------------------------------------------------------
                                         dH=768, dW=1680, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0414%, 1e-6: 0.0414%, max_diff: 0.00392163, iters: 1000, time: 54.8036ms, avg: 0.0548ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0414%, 1e-6: 0.0414%, max_diff: 0.00392163, iters: 1000, time: 145.1838ms, avg: 0.1452ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.039%, 1e-6: 0.039%, max_diff: 0.00392163, iters: 1000, time: 54.5771ms, avg: 0.0546ms
                                         dH=768, dW=1680, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0383%, 1e-6: 0.0383%, max_diff: 0.00392163, iters: 1000, time: 67.5638ms, avg: 0.0676ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0383%, 1e-6: 0.0383%, max_diff: 0.00392163, iters: 1000, time: 158.3257ms, avg: 0.1583ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0386%, 1e-6: 0.0386%, max_diff: 0.00392163, iters: 1000, time: 67.2183ms, avg: 0.0672ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=640, W=318, S=0.3
 -------------------------------------------------------------------------------------
                                         dH=192, dW=95, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.5245ms, avg: 0.0075ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.6094ms, avg: 0.0076ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.3094ms, avg: 0.0073ms
                                         dH=192, dW=95, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.5786ms, avg: 0.0076ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 8.0128ms, avg: 0.0080ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.4859ms, avg: 0.0075ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=640, W=318, S=0.5
 -------------------------------------------------------------------------------------
                                         dH=320, dW=159, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.6637ms, avg: 0.0077ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 10.4322ms, avg: 0.0104ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.3268ms, avg: 0.0073ms
                                         dH=320, dW=159, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.7353ms, avg: 0.0077ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 10.7596ms, avg: 0.0108ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.4863ms, avg: 0.0075ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=640, W=318, S=0.9
 -------------------------------------------------------------------------------------
                                         dH=576, dW=286, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 9.4538ms, avg: 0.0095ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 21.7087ms, avg: 0.0217ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 9.3219ms, avg: 0.0093ms
                                         dH=576, dW=286, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 10.2081ms, avg: 0.0102ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 22.5017ms, avg: 0.0225ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 10.0703ms, avg: 0.0101ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=640, W=318, S=1.7
 -------------------------------------------------------------------------------------
                                         dH=1088, dW=540, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0269%, 1e-6: 0.0269%, max_diff: 0.00392163, iters: 1000, time: 25.0435ms, avg: 0.0250ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0269%, 1e-6: 0.0269%, max_diff: 0.00392163, iters: 1000, time: 68.2523ms, avg: 0.0683ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0218%, 1e-6: 0.0218%, max_diff: 0.00392163, iters: 1000, time: 24.7710ms, avg: 0.0248ms
                                         dH=1088, dW=540, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0236%, 1e-6: 0.0236%, max_diff: 0.00392163, iters: 1000, time: 32.9669ms, avg: 0.0330ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0236%, 1e-6: 0.0236%, max_diff: 0.00392163, iters: 1000, time: 76.0307ms, avg: 0.0760ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0245%, 1e-6: 0.0245%, max_diff: 0.00392163, iters: 1000, time: 32.7373ms, avg: 0.0327ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=640, W=318, S=2.0
 -------------------------------------------------------------------------------------
                                         dH=1280, dW=636, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0366%, 1e-6: 0.0366%, max_diff: 0.00392163, iters: 1000, time: 34.4620ms, avg: 0.0345ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0366%, 1e-6: 0.0366%, max_diff: 0.00392163, iters: 1000, time: 93.5657ms, avg: 0.0936ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0393%, 1e-6: 0.0393%, max_diff: 0.00392163, iters: 1000, time: 34.1592ms, avg: 0.0342ms
                                         dH=1280, dW=636, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0398%, 1e-6: 0.0398%, max_diff: 0.00392163, iters: 1000, time: 43.9689ms, avg: 0.0440ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0398%, 1e-6: 0.0398%, max_diff: 0.00392163, iters: 1000, time: 103.0304ms, avg: 0.1030ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0391%, 1e-6: 0.0391%, max_diff: 0.00392163, iters: 1000, time: 43.7214ms, avg: 0.0437ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=640, W=318, S=2.4
 -------------------------------------------------------------------------------------
                                         dH=1536, dW=763, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0179%, 1e-6: 0.0179%, max_diff: 0.00392163, iters: 1000, time: 49.8478ms, avg: 0.0498ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0179%, 1e-6: 0.0179%, max_diff: 0.00392163, iters: 1000, time: 133.3911ms, avg: 0.1334ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0189%, 1e-6: 0.0189%, max_diff: 0.00392163, iters: 1000, time: 49.4769ms, avg: 0.0495ms
                                         dH=1536, dW=763, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0164%, 1e-6: 0.0164%, max_diff: 0.00392163, iters: 1000, time: 61.5940ms, avg: 0.0616ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0164%, 1e-6: 0.0164%, max_diff: 0.00392163, iters: 1000, time: 145.6978ms, avg: 0.1457ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0168%, 1e-6: 0.0168%, max_diff: 0.00392163, iters: 1000, time: 61.2767ms, avg: 0.0613ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=640, W=611, S=0.3
 -------------------------------------------------------------------------------------
                                         dH=192, dW=183, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.6103ms, avg: 0.0076ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 9.0771ms, avg: 0.0091ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.5948ms, avg: 0.0076ms
                                         dH=192, dW=183, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.5011ms, avg: 0.0075ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 9.6557ms, avg: 0.0097ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.4728ms, avg: 0.0075ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=640, W=611, S=0.5
 -------------------------------------------------------------------------------------
                                         dH=320, dW=305, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.7376ms, avg: 0.0077ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 14.9190ms, avg: 0.0149ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.4008ms, avg: 0.0074ms
                                         dH=320, dW=305, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.7085ms, avg: 0.0077ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 15.5363ms, avg: 0.0155ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.6070ms, avg: 0.0076ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=640, W=611, S=0.9
 -------------------------------------------------------------------------------------
                                         dH=576, dW=549, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 15.5866ms, avg: 0.0156ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 39.5284ms, avg: 0.0395ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 15.4090ms, avg: 0.0154ms
                                         dH=576, dW=549, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 18.7113ms, avg: 0.0187ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 42.3470ms, avg: 0.0423ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 18.5335ms, avg: 0.0185ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=640, W=611, S=1.7
 -------------------------------------------------------------------------------------
                                         dH=1088, dW=1038, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0237%, 1e-6: 0.0237%, max_diff: 0.00392163, iters: 1000, time: 48.0087ms, avg: 0.0480ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0237%, 1e-6: 0.0237%, max_diff: 0.00392163, iters: 1000, time: 126.7858ms, avg: 0.1268ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0234%, 1e-6: 0.0234%, max_diff: 0.00392163, iters: 1000, time: 47.6813ms, avg: 0.0477ms
                                         dH=1088, dW=1038, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0233%, 1e-6: 0.0233%, max_diff: 0.00392163, iters: 1000, time: 59.4718ms, avg: 0.0595ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0233%, 1e-6: 0.0233%, max_diff: 0.00392163, iters: 1000, time: 138.8054ms, avg: 0.1388ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0225%, 1e-6: 0.0225%, max_diff: 0.00392163, iters: 1000, time: 59.1624ms, avg: 0.0592ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=640, W=611, S=2.0
 -------------------------------------------------------------------------------------
                                         dH=1280, dW=1222, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0409%, 1e-6: 0.0409%, max_diff: 0.00392163, iters: 1000, time: 66.4628ms, avg: 0.0665ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0409%, 1e-6: 0.0409%, max_diff: 0.00392163, iters: 1000, time: 177.9835ms, avg: 0.1780ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0393%, 1e-6: 0.0393%, max_diff: 0.00392163, iters: 1000, time: 66.0207ms, avg: 0.0660ms
                                         dH=1280, dW=1222, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0391%, 1e-6: 0.0391%, max_diff: 0.00392163, iters: 1000, time: 80.8563ms, avg: 0.0809ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0391%, 1e-6: 0.0391%, max_diff: 0.00392163, iters: 1000, time: 193.1493ms, avg: 0.1931ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.041%, 1e-6: 0.041%, max_diff: 0.00392163, iters: 1000, time: 80.4226ms, avg: 0.0804ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=640, W=611, S=2.4
 -------------------------------------------------------------------------------------
                                         dH=1536, dW=1466, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0161%, 1e-6: 0.0161%, max_diff: 0.00392163, iters: 1000, time: 93.5056ms, avg: 0.0935ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0161%, 1e-6: 0.0161%, max_diff: 0.00392163, iters: 1000, time: 251.3800ms, avg: 0.2514ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0186%, 1e-6: 0.0186%, max_diff: 0.00392163, iters: 1000, time: 92.8912ms, avg: 0.0929ms
                                         dH=1536, dW=1466, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0162%, 1e-6: 0.0162%, max_diff: 0.00392163, iters: 1000, time: 114.6119ms, avg: 0.1146ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0162%, 1e-6: 0.0162%, max_diff: 0.00392163, iters: 1000, time: 273.3140ms, avg: 0.2733ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0164%, 1e-6: 0.0164%, max_diff: 0.00392163, iters: 1000, time: 113.9557ms, avg: 0.1140ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=640, W=700, S=0.3
 -------------------------------------------------------------------------------------
                                         dH=192, dW=210, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.5679ms, avg: 0.0076ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 11.3237ms, avg: 0.0113ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.4067ms, avg: 0.0074ms
                                         dH=192, dW=210, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.6208ms, avg: 0.0076ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 11.7319ms, avg: 0.0117ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.5889ms, avg: 0.0076ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=640, W=700, S=0.5
 -------------------------------------------------------------------------------------
                                         dH=320, dW=350, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.8492ms, avg: 0.0078ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 17.1731ms, avg: 0.0172ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.7946ms, avg: 0.0078ms
                                         dH=320, dW=350, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 8.3714ms, avg: 0.0084ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 17.7937ms, avg: 0.0178ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 8.2824ms, avg: 0.0083ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=640, W=700, S=0.9
 -------------------------------------------------------------------------------------
                                         dH=576, dW=630, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 17.1149ms, avg: 0.0171ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 44.0404ms, avg: 0.0440ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 17.0405ms, avg: 0.0170ms
                                         dH=576, dW=630, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 21.3327ms, avg: 0.0213ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 47.7998ms, avg: 0.0478ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 21.1332ms, avg: 0.0211ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=640, W=700, S=1.7
 -------------------------------------------------------------------------------------
                                         dH=1088, dW=1190, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0266%, 1e-6: 0.0266%, max_diff: 0.00392163, iters: 1000, time: 55.0644ms, avg: 0.0551ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0266%, 1e-6: 0.0266%, max_diff: 0.00392163, iters: 1000, time: 147.4984ms, avg: 0.1475ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.03%, 1e-6: 0.03%, max_diff: 0.00392163, iters: 1000, time: 54.6682ms, avg: 0.0547ms
                                         dH=1088, dW=1190, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0276%, 1e-6: 0.0276%, max_diff: 0.00392163, iters: 1000, time: 67.6072ms, avg: 0.0676ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0276%, 1e-6: 0.0276%, max_diff: 0.00392163, iters: 1000, time: 160.7380ms, avg: 0.1607ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0273%, 1e-6: 0.0273%, max_diff: 0.00392163, iters: 1000, time: 67.2119ms, avg: 0.0672ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=640, W=700, S=2.0
 -------------------------------------------------------------------------------------
                                         dH=1280, dW=1400, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0379%, 1e-6: 0.0379%, max_diff: 0.00392163, iters: 1000, time: 75.4142ms, avg: 0.0754ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0379%, 1e-6: 0.0379%, max_diff: 0.00392163, iters: 1000, time: 201.2856ms, avg: 0.2013ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0368%, 1e-6: 0.0368%, max_diff: 0.00392163, iters: 1000, time: 74.8250ms, avg: 0.0748ms
                                         dH=1280, dW=1400, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0375%, 1e-6: 0.0375%, max_diff: 0.00392163, iters: 1000, time: 92.1161ms, avg: 0.0921ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0375%, 1e-6: 0.0375%, max_diff: 0.00392163, iters: 1000, time: 218.5800ms, avg: 0.2186ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0398%, 1e-6: 0.0398%, max_diff: 0.00392163, iters: 1000, time: 91.5518ms, avg: 0.0916ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=640, W=700, S=2.4
 -------------------------------------------------------------------------------------
                                         dH=1536, dW=1680, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0203%, 1e-6: 0.0203%, max_diff: 0.00392163, iters: 1000, time: 106.2477ms, avg: 0.1062ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0203%, 1e-6: 0.0203%, max_diff: 0.00392163, iters: 1000, time: 286.0773ms, avg: 0.2861ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0188%, 1e-6: 0.0188%, max_diff: 0.00392163, iters: 1000, time: 105.6507ms, avg: 0.1057ms
                                         dH=1536, dW=1680, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0197%, 1e-6: 0.0197%, max_diff: 0.00392163, iters: 1000, time: 130.3382ms, avg: 0.1303ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0197%, 1e-6: 0.0197%, max_diff: 0.00392163, iters: 1000, time: 311.0549ms, avg: 0.3111ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0181%, 1e-6: 0.0181%, max_diff: 0.00392163, iters: 1000, time: 129.5450ms, avg: 0.1295ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=704, W=318, S=0.3
 -------------------------------------------------------------------------------------
                                         dH=211, dW=95, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.5908ms, avg: 0.0076ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.7167ms, avg: 0.0077ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.5328ms, avg: 0.0075ms
                                         dH=211, dW=95, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.7460ms, avg: 0.0077ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 8.3225ms, avg: 0.0083ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.3800ms, avg: 0.0074ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=704, W=318, S=0.5
 -------------------------------------------------------------------------------------
                                         dH=352, dW=159, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.8449ms, avg: 0.0078ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 10.4825ms, avg: 0.0105ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.6501ms, avg: 0.0077ms
                                         dH=352, dW=159, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.6404ms, avg: 0.0076ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 10.8638ms, avg: 0.0109ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.3972ms, avg: 0.0074ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=704, W=318, S=0.9
 -------------------------------------------------------------------------------------
                                         dH=633, dW=286, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 10.1583ms, avg: 0.0102ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 23.8533ms, avg: 0.0239ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 10.0358ms, avg: 0.0100ms
                                         dH=633, dW=286, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 11.0166ms, avg: 0.0110ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 24.7037ms, avg: 0.0247ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 10.9563ms, avg: 0.0110ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=704, W=318, S=1.7
 -------------------------------------------------------------------------------------
                                         dH=1196, dW=540, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0226%, 1e-6: 0.0226%, max_diff: 0.00392163, iters: 1000, time: 27.4324ms, avg: 0.0274ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0226%, 1e-6: 0.0226%, max_diff: 0.00392163, iters: 1000, time: 74.8842ms, avg: 0.0749ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0226%, 1e-6: 0.0226%, max_diff: 0.00392163, iters: 1000, time: 27.2608ms, avg: 0.0273ms
                                         dH=1196, dW=540, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0236%, 1e-6: 0.0236%, max_diff: 0.00392163, iters: 1000, time: 35.8407ms, avg: 0.0358ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0236%, 1e-6: 0.0236%, max_diff: 0.00392163, iters: 1000, time: 83.2272ms, avg: 0.0832ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0195%, 1e-6: 0.0195%, max_diff: 0.00392163, iters: 1000, time: 35.5244ms, avg: 0.0355ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=704, W=318, S=2.0
 -------------------------------------------------------------------------------------
                                         dH=1408, dW=636, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0286%, 1e-6: 0.0286%, max_diff: 0.00392163, iters: 1000, time: 37.8411ms, avg: 0.0378ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0286%, 1e-6: 0.0286%, max_diff: 0.00392163, iters: 1000, time: 100.8394ms, avg: 0.1008ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0351%, 1e-6: 0.0351%, max_diff: 0.00392163, iters: 1000, time: 37.6394ms, avg: 0.0376ms
                                         dH=1408, dW=636, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0332%, 1e-6: 0.0332%, max_diff: 0.00392163, iters: 1000, time: 48.0461ms, avg: 0.0480ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0332%, 1e-6: 0.0332%, max_diff: 0.00392163, iters: 1000, time: 111.1588ms, avg: 0.1112ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0378%, 1e-6: 0.0378%, max_diff: 0.00392163, iters: 1000, time: 47.7271ms, avg: 0.0477ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=704, W=318, S=2.4
 -------------------------------------------------------------------------------------
                                         dH=1689, dW=763, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0146%, 1e-6: 0.0146%, max_diff: 0.00392163, iters: 1000, time: 54.8148ms, avg: 0.0548ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0146%, 1e-6: 0.0146%, max_diff: 0.00392163, iters: 1000, time: 147.0230ms, avg: 0.1470ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0168%, 1e-6: 0.0168%, max_diff: 0.00392163, iters: 1000, time: 54.3730ms, avg: 0.0544ms
                                         dH=1689, dW=763, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0146%, 1e-6: 0.0146%, max_diff: 0.00392163, iters: 1000, time: 67.4291ms, avg: 0.0674ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0146%, 1e-6: 0.0146%, max_diff: 0.00392163, iters: 1000, time: 160.0292ms, avg: 0.1600ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0158%, 1e-6: 0.0158%, max_diff: 0.00392163, iters: 1000, time: 66.9198ms, avg: 0.0669ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=704, W=611, S=0.3
 -------------------------------------------------------------------------------------
                                         dH=211, dW=183, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.6561ms, avg: 0.0077ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 9.5351ms, avg: 0.0095ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.4506ms, avg: 0.0075ms
                                         dH=211, dW=183, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.8447ms, avg: 0.0078ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 9.8712ms, avg: 0.0099ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.6652ms, avg: 0.0077ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=704, W=611, S=0.5
 -------------------------------------------------------------------------------------
                                         dH=352, dW=305, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.7996ms, avg: 0.0078ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 17.0949ms, avg: 0.0171ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.8225ms, avg: 0.0078ms
                                         dH=352, dW=305, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 8.3580ms, avg: 0.0084ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 17.8459ms, avg: 0.0178ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 8.2893ms, avg: 0.0083ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=704, W=611, S=0.9
 -------------------------------------------------------------------------------------
                                         dH=633, dW=549, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 16.4123ms, avg: 0.0164ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 43.4072ms, avg: 0.0434ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 16.2089ms, avg: 0.0162ms
                                         dH=633, dW=549, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 20.0090ms, avg: 0.0200ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 46.6969ms, avg: 0.0467ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 19.8436ms, avg: 0.0198ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=704, W=611, S=1.7
 -------------------------------------------------------------------------------------
                                         dH=1196, dW=1038, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0198%, 1e-6: 0.0198%, max_diff: 0.00392163, iters: 1000, time: 53.0901ms, avg: 0.0531ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0198%, 1e-6: 0.0198%, max_diff: 0.00392163, iters: 1000, time: 140.4150ms, avg: 0.1404ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0181%, 1e-6: 0.0181%, max_diff: 0.00392163, iters: 1000, time: 52.6702ms, avg: 0.0527ms
                                         dH=1196, dW=1038, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.022%, 1e-6: 0.022%, max_diff: 0.00392163, iters: 1000, time: 65.1131ms, avg: 0.0651ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.022%, 1e-6: 0.022%, max_diff: 0.00392163, iters: 1000, time: 153.2085ms, avg: 0.1532ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0213%, 1e-6: 0.0213%, max_diff: 0.00392163, iters: 1000, time: 64.7709ms, avg: 0.0648ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=704, W=611, S=2.0
 -------------------------------------------------------------------------------------
                                         dH=1408, dW=1222, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0342%, 1e-6: 0.0342%, max_diff: 0.00392163, iters: 1000, time: 72.3598ms, avg: 0.0724ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0342%, 1e-6: 0.0342%, max_diff: 0.00392163, iters: 1000, time: 194.3536ms, avg: 0.1944ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.036%, 1e-6: 0.036%, max_diff: 0.00392163, iters: 1000, time: 71.8277ms, avg: 0.0718ms
                                         dH=1408, dW=1222, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0339%, 1e-6: 0.0339%, max_diff: 0.00392163, iters: 1000, time: 88.2320ms, avg: 0.0882ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0339%, 1e-6: 0.0339%, max_diff: 0.00392163, iters: 1000, time: 210.8111ms, avg: 0.2108ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0358%, 1e-6: 0.0358%, max_diff: 0.00392163, iters: 1000, time: 87.9798ms, avg: 0.0880ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=704, W=611, S=2.4
 -------------------------------------------------------------------------------------
                                         dH=1689, dW=1466, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.015%, 1e-6: 0.015%, max_diff: 0.00392163, iters: 1000, time: 102.2072ms, avg: 0.1022ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.015%, 1e-6: 0.015%, max_diff: 0.00392163, iters: 1000, time: 276.4421ms, avg: 0.2764ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0157%, 1e-6: 0.0157%, max_diff: 0.00392163, iters: 1000, time: 101.5356ms, avg: 0.1015ms
                                         dH=1689, dW=1466, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0147%, 1e-6: 0.0147%, max_diff: 0.00392163, iters: 1000, time: 125.0322ms, avg: 0.1250ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0147%, 1e-6: 0.0147%, max_diff: 0.00392163, iters: 1000, time: 300.6475ms, avg: 0.3006ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0145%, 1e-6: 0.0145%, max_diff: 0.00392163, iters: 1000, time: 124.3405ms, avg: 0.1243ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=704, W=700, S=0.3
 -------------------------------------------------------------------------------------
                                         dH=211, dW=210, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.7133ms, avg: 0.0077ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 11.7726ms, avg: 0.0118ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.5006ms, avg: 0.0075ms
                                         dH=211, dW=210, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.8399ms, avg: 0.0078ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 12.1794ms, avg: 0.0122ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.5057ms, avg: 0.0075ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=704, W=700, S=0.5
 -------------------------------------------------------------------------------------
                                         dH=352, dW=350, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.8700ms, avg: 0.0079ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 17.2045ms, avg: 0.0172ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 7.8118ms, avg: 0.0078ms
                                         dH=352, dW=350, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 8.4388ms, avg: 0.0084ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 17.8986ms, avg: 0.0179ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 8.3714ms, avg: 0.0084ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=704, W=700, S=0.9
 -------------------------------------------------------------------------------------
                                         dH=633, dW=630, ch=1
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 18.0671ms, avg: 0.0181ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 48.4698ms, avg: 0.0485ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 17.8578ms, avg: 0.0179ms
                                         dH=633, dW=630, ch=3
-      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 23.2160ms, avg: 0.0232ms
-out_letter_box_cuda_shared: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 53.2444ms, avg: 0.0532ms
+      out_letter_box_cuda: passed: 1e-7, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 5.9604645e-08, iters: 1000, time: 23.0894ms, avg: 0.0231ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=704, W=700, S=1.7
 -------------------------------------------------------------------------------------
                                         dH=1196, dW=1190, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0217%, 1e-6: 0.0217%, max_diff: 0.00392163, iters: 1000, time: 60.3795ms, avg: 0.0604ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0217%, 1e-6: 0.0217%, max_diff: 0.00392163, iters: 1000, time: 161.6142ms, avg: 0.1616ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0227%, 1e-6: 0.0227%, max_diff: 0.00392163, iters: 1000, time: 59.8907ms, avg: 0.0599ms
                                         dH=1196, dW=1190, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.022%, 1e-6: 0.022%, max_diff: 0.00392163, iters: 1000, time: 73.6728ms, avg: 0.0737ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.022%, 1e-6: 0.022%, max_diff: 0.00392163, iters: 1000, time: 175.6711ms, avg: 0.1757ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0211%, 1e-6: 0.0211%, max_diff: 0.00392163, iters: 1000, time: 73.2810ms, avg: 0.0733ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=704, W=700, S=2.0
 -------------------------------------------------------------------------------------
                                         dH=1408, dW=1400, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0392%, 1e-6: 0.0392%, max_diff: 0.00392163, iters: 1000, time: 82.1388ms, avg: 0.0821ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0392%, 1e-6: 0.0392%, max_diff: 0.00392163, iters: 1000, time: 221.6516ms, avg: 0.2217ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0364%, 1e-6: 0.0364%, max_diff: 0.00392163, iters: 1000, time: 81.6693ms, avg: 0.0817ms
                                         dH=1408, dW=1400, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0364%, 1e-6: 0.0364%, max_diff: 0.00392163, iters: 1000, time: 100.4763ms, avg: 0.1005ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0364%, 1e-6: 0.0364%, max_diff: 0.00392163, iters: 1000, time: 240.6442ms, avg: 0.2406ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0363%, 1e-6: 0.0363%, max_diff: 0.00392163, iters: 1000, time: 99.9157ms, avg: 0.0999ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=704, W=700, S=2.4
 -------------------------------------------------------------------------------------
                                         dH=1689, dW=1680, ch=1
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0149%, 1e-6: 0.0149%, max_diff: 0.00392163, iters: 1000, time: 116.7605ms, avg: 0.1168ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0149%, 1e-6: 0.0149%, max_diff: 0.00392163, iters: 1000, time: 315.1999ms, avg: 0.3152ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0136%, 1e-6: 0.0136%, max_diff: 0.00392163, iters: 1000, time: 115.9210ms, avg: 0.1159ms
                                         dH=1689, dW=1680, ch=3
-      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0162%, 1e-6: 0.0162%, max_diff: 0.00392163, iters: 1000, time: 142.9286ms, avg: 0.1429ms
-out_letter_box_cuda_shared: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0162%, 1e-6: 0.0162%, max_diff: 0.00392163, iters: 1000, time: 342.7241ms, avg: 0.3427ms
+      out_letter_box_cuda: passed: 1e-2, 1e-1: 0%, 1e-3: 0.0158%, 1e-6: 0.0158%, max_diff: 0.00392163, iters: 1000, time: 142.1697ms, avg: 0.1422ms
 -------------------------------------------------------------------------------------
 ```
 

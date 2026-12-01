@@ -71,7 +71,7 @@ def run_benchmark(
         out.fill_(0)
     
     for i in range(warmup):
-        perf_func(a, out, thresh, maxval)
+        perf_func(a, out, thresh, maxval, op)
     
     torch.cuda.synchronize()
     
@@ -79,11 +79,11 @@ def run_benchmark(
     
     if out is not None:
         for i in range(iters):
-            perf_func(a, out, thresh, maxval)
+            perf_func(a, out, thresh, maxval, op)
     else:
         out = torch.zeros_like(a)
         for i in range(iters):
-            perf_func(a, out, thresh, maxval)
+            perf_func(a, out, thresh, maxval, op)
     
     torch.cuda.synchronize()
     
@@ -125,44 +125,14 @@ if __name__ == "__main__":
         out = torch.randint(0, 256, (H, W), dtype=torch.uint8).cuda().contiguous()
 
         op_val = eval(f'cv2.{op}')
-        
-        # 运行uint8类型的基础性能基准测试（仅对THRESH_BINARY测试所有变种以避免重复）
-        if op_val == cv2.THRESH_BINARY:
-            run_benchmark(lib.threshold_u8, a, 128, 255, "u8", out, op=op_val)
-            run_benchmark(lib.threshold_u8x4, a, 128, 255, "u8x4", out, op=op_val)
-            run_benchmark(lib.threshold_u8x16_pack, a, 128, 255, "u8x16_pack", out, op=op_val)
-            run_benchmark(lib.threshold_u8_2D, a, 128, 255, "u8_2D", out, op=op_val)
-            run_benchmark(lib.threshold_u8x4_2D, a, 128, 255, "u8x4_2D", out, op=op_val)
-            run_benchmark(lambda x, _, th, maxval: F.threshold(x, th, maxval), a, 128, 255, "u8_torch", op=op_val)
-        
+        op_tag = op.replace("THRESH_", "").lower()
 
-        # 测试threshold_binary系列函数 (uint8_t) - 根据op类型选择对应函数
-        if op_val == cv2.THRESH_BINARY:
-            run_benchmark(lib.threshold_binary_uint8_t, a, 128, 255, "u8_binary", out, op=op_val)
-        elif op_val == cv2.THRESH_BINARY_INV:
-            run_benchmark(lib.threshold_binary_inv_uint8_t, a, 128, 255, "u8_binary_inv", out, op=op_val)
-        elif op_val == cv2.THRESH_TRUNC:
-            run_benchmark(lib.threshold_trunc_uint8_t, a, 128, 255, "u8_trunc", out, op=op_val)
-        elif op_val == cv2.THRESH_TOZERO:
-            run_benchmark(lib.threshold_tozero_uint8_t, a, 128, 255, "u8_tozero", out, op=op_val)
-        elif op_val == cv2.THRESH_TOZERO_INV:
-            run_benchmark(lib.threshold_tozero_inv_uint8_t, a, 128, 255, "u8_tozero_inv", out, op=op_val)
+        run_benchmark(lib.threshold_uint8_t, a, 128, 255, f"u8_{op_tag}", out, op=op_val)
         
         print(" " * 40 + f"H={H}, W={W}, ch=3, op={op}")
-        # 测试3通道图像 (uint8_t)
         a_3ch = torch.randint(0, 256, (H, W, 3), dtype=torch.uint8).cuda().contiguous()
         out_3ch = torch.zeros_like(a_3ch).cuda().contiguous()
-        
-        if op_val == cv2.THRESH_BINARY:
-            run_benchmark(lib.threshold_binary_uint8_t, a_3ch, 128, 255, "u8_binary", out_3ch, op=op_val)
-        elif op_val == cv2.THRESH_BINARY_INV:
-            run_benchmark(lib.threshold_binary_inv_uint8_t, a_3ch, 128, 255, "u8_binary_inv", out_3ch, op=op_val)
-        elif op_val == cv2.THRESH_TRUNC:
-            run_benchmark(lib.threshold_trunc_uint8_t, a_3ch, 128, 255, "u8_trunc", out_3ch, op=op_val)
-        elif op_val == cv2.THRESH_TOZERO:
-            run_benchmark(lib.threshold_tozero_uint8_t, a_3ch, 128, 255, "u8_tozero", out_3ch, op=op_val)
-        elif op_val == cv2.THRESH_TOZERO_INV:
-            run_benchmark(lib.threshold_tozero_inv_uint8_t, a_3ch, 128, 255, "u8_tozero_inv", out_3ch, op=op_val)
+        run_benchmark(lib.threshold_uint8_t, a_3ch, 128, 255, f"u8_{op_tag}", out_3ch, op=op_val)
 
         print("-" * 85)
 
@@ -171,44 +141,13 @@ if __name__ == "__main__":
 
         print(" " * 40 + f"H={H}, W={W}, ch=1, op={op}")
 
-        # 创建float32类型的测试张量
         a = torch.randn((H, W), dtype=torch.float32).cuda().contiguous()
         out = torch.randn((H, W), dtype=torch.float32).cuda().contiguous()
-
-        # 运行float32类型的基础性能基准测试（仅对THRESH_BINARY测试所有变种以避免重复）
-        if op_val == cv2.THRESH_BINARY:
-            run_benchmark(lib.threshold_f32, a, 0.5, 1.0, "f32", out, op=op_val)
-            run_benchmark(lib.threshold_f32_2D, a, 0.5, 1.0, "f32_2D", out, op=op_val)
-            run_benchmark(lib.threshold_f32x4, a, 0.5, 1.0, "f32x4", out, op=op_val)
-            run_benchmark(lib.threshold_f32x4_2D, a, 0.5, 1.0, "f32x4_2D", out, op=op_val)
-            run_benchmark(lambda x, _, th, maxval: F.threshold(x, th, maxval), a, 0.5, 1.0, "f32_torch", op=op_val)
-
-        # 测试threshold_binary系列函数 (float) - 根据op类型选择对应函数
-        if op_val == cv2.THRESH_BINARY:
-            run_benchmark(lib.threshold_binary_float, a, 0.5, 1.0, "f32_binary", out, op=op_val)
-        elif op_val == cv2.THRESH_BINARY_INV:
-            run_benchmark(lib.threshold_binary_inv_float, a, 0.5, 1.0, "f32_binary_inv", out, op=op_val)
-        elif op_val == cv2.THRESH_TRUNC:
-            run_benchmark(lib.threshold_trunc_float, a, 0.5, 1.0, "f32_trunc", out, op=op_val)
-        elif op_val == cv2.THRESH_TOZERO:
-            run_benchmark(lib.threshold_tozero_float, a, 0.5, 1.0, "f32_tozero", out, op=op_val)
-        elif op_val == cv2.THRESH_TOZERO_INV:
-            run_benchmark(lib.threshold_tozero_inv_float, a, 0.5, 1.0, "f32_tozero_inv", out, op=op_val)
+        run_benchmark(lib.threshold_float, a, 0.5, 1.0, f"f32_{op_tag}", out, op=op_val)
         
         print(" " * 40 + f"H={H}, W={W}, ch=3, op={op}")
-        # 测试3通道图像 (float)
         a_3ch_f32 = torch.randn((H, W, 3), dtype=torch.float32).cuda().contiguous()
         out_3ch_f32 = torch.zeros_like(a_3ch_f32).cuda().contiguous()
-        
-        if op_val == cv2.THRESH_BINARY:
-            run_benchmark(lib.threshold_binary_float, a_3ch_f32, 0.5, 1.0, "f32_binary", out_3ch_f32, op=op_val)
-        elif op_val == cv2.THRESH_BINARY_INV:
-            run_benchmark(lib.threshold_binary_inv_float, a_3ch_f32, 0.5, 1.0, "f32_binary_inv", out_3ch_f32, op=op_val)
-        elif op_val == cv2.THRESH_TRUNC:
-            run_benchmark(lib.threshold_trunc_float, a_3ch_f32, 0.5, 1.0, "f32_trunc", out_3ch_f32, op=op_val)
-        elif op_val == cv2.THRESH_TOZERO:
-            run_benchmark(lib.threshold_tozero_float, a_3ch_f32, 0.5, 1.0, "f32_tozero", out_3ch_f32, op=op_val)
-        elif op_val == cv2.THRESH_TOZERO_INV:
-            run_benchmark(lib.threshold_tozero_inv_float, a_3ch_f32, 0.5, 1.0, "f32_tozero_inv", out_3ch_f32, op=op_val)
+        run_benchmark(lib.threshold_float, a_3ch_f32, 0.5, 1.0, f"f32_{op_tag}", out_3ch_f32, op=op_val)
 
         print("-" * 85)

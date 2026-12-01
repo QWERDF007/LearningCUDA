@@ -59,6 +59,7 @@ def run_benchmark(
     """
     # warmup
     if out is not None:
+        out.zero_()
         for i in range(warmup):
             _ = perf_func(a, out)
     else:
@@ -97,48 +98,19 @@ def run_benchmark(
     
     return out, mean_time
 
-Hs = [4096]
-Ws = [46000]
-Sizes = [(H, W) for H in Hs for W in Ws]
+Sizes = [(4096, 46000), (4091, 4093)]
 
 for H, W in Sizes:
     print("-" * 85)
     print(" " * 40 + f"H={H}, W={W}")
 
-    # a = torch.randn((H, W), dtype=torch.float32).cuda().contiguous()
-    # out = torch.randn((W, H), dtype=torch.float32).cuda().contiguous()
-    
-    # run_benchmark(lib.mat_transpose_f32_coalesced_read, a, "f32_coalesced_read", out)
-    # run_benchmark(lib.mat_transpose_f32_coalesced_write, a, "f32_coalesced_write", out)
-    # run_benchmark(lib.mat_transpose_f32x4_coalesced_read, a, "f32x4_coalesced_read", out)
-    # run_benchmark(lib.mat_transpose_f32x4_coalesced_write, a, "f32x4_coalesced_write", out)
+    a_f32 = torch.randn((H, W), dtype=torch.float32).cuda().contiguous()
+    out_f32 = torch.zeros((W, H), dtype=torch.float32).cuda().contiguous()
+    run_benchmark(lib.mat_transpose_float, a_f32, "f32_transpose", out_f32)
 
-    # run_benchmark(lib.mat_transpose_f32_coalesced_read_2d, a, "f32_coalesced_read_2d", out)
-    # run_benchmark(lib.mat_transpose_f32_coalesced_write_2d, a, "f32_coalesced_write_2d", out)
-    # run_benchmark(lib.mat_transpose_f32x4_coalesced_read_2d, a, "f32x4_coalesced_read_2d", out)
-    # run_benchmark(lib.mat_transpose_f32x4_coalesced_write_2d, a, "f32x4_coalesced_write_2d", out)
-    # # run_benchmark(lib.mat_transpose_f32_2d_1, a, "f32_2d_1", out)
-    # # run_benchmark(lib.mat_transpose_f32_2d_2, a, "f32_2d_2", out)
-    # # run_benchmark(lib.mat_transpose_f32_2d_3, a, "f32_2d_3", out)
-    # run_benchmark(lib.mat_transpose_shared_float, a, "f32_shared", out)
-    # run_benchmark(lib.mat_transpose_shared_2_float, a, "f32_shared_2", out)
-
-    a = torch.randint(0, 256, (H, W), dtype=torch.uint8).cuda().contiguous()
-    out = torch.zeros((W, H), dtype=torch.uint8).cuda().contiguous()
-
-    run_benchmark(lib.mat_transpose_u8_coalesced_read, a, "u8_coalesced_read", out)
-    run_benchmark(lib.mat_transpose_u8_coalesced_write, a, "u8_coalesced_write", out)
-    run_benchmark(lib.mat_transpose_u8x4_coalesced_read, a, "u8x4_coalesced_read", out)
-    run_benchmark(lib.mat_transpose_u8x4_coalesced_write, a, "u8x4_coalesced_write", out)
-    run_benchmark(lib.mat_transpose_u8x16_coalesced_write, a, "u8x16_coalesced_write", out)
-
-    run_benchmark(lib.mat_transpose_u8x4_coalesced_read_2d, a, "u8x4_coalesced_read_2d", out)
-    run_benchmark(lib.mat_transpose_u8x4_coalesced_write_2d, a, "u8x4_coalesced_write_2d", out)
-    run_benchmark(lib.mat_transpose_u8x16_coalesced_write_2d, a, "u8x16_coalesced_write_2d", out)
-
-    run_benchmark(lib.mat_transpose_shared_uint8_t, a, "u8_shared", out)
-    run_benchmark(lib.mat_transpose_shared_2_uint8_t, a, "u8_shared_2", out)
-
+    a_u8 = torch.randint(0, 256, (H, W), dtype=torch.uint8).cuda().contiguous()
+    out_u8 = torch.zeros((W, H), dtype=torch.uint8).cuda().contiguous()
+    run_benchmark(lib.mat_transpose_uint8_t, a_u8, "u8_transpose", out_u8)
 
     print("-" * 85)
     

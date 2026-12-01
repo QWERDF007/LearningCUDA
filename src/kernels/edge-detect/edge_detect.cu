@@ -1,204 +1,226 @@
 #include "common.cuh"
 
-template<typename T, typename CT, typename KT, int CH>
-__global__ void filter_2D_ScaleAbs_kernel(const T *__restrict__ src, CT *__restrict__ dst,
+// 2D ScaleAbs 卷积核（用于 Sobel / Scharr / Laplacian）：
+// 使用 2D Block (32x8) 消除整除，int32 整数累加替代 float，内区像素免分支。
+template<typename T, typename KT, int CH>
+__global__ void filter_2D_ScaleAbs_kernel(const T *__restrict__ src, uint8_t *__restrict__ dst,
                                           const KT *__restrict__ kernel, const int ksh, const int ksw, const int H,
-                                          const int W, const int N)
+                                          const int W)
 {
-    const int tid = blockIdx.x * blockDim.x + threadIdx.x;
-    if (tid >= N)
+    const int x = blockIdx.x * blockDim.x + threadIdx.x;
+    const int y = blockIdx.y * blockDim.y + threadIdx.y;
+    if (x >= W || y >= H)
         return;
-
-    const int y = tid / W;
-    const int x = tid % W;
 
     const int half_w = ksw / 2;
     const int half_h = ksh / 2;
+    const int base   = (y * W + x) * CH;
 
-    const int base = tid * CH;
+    int32_t sums[CH];
+#pragma unroll
+    for (int c = 0; c < CH; ++c) sums[c] = 0;
 
-    // 处理每个通道
+    if (y >= half_h && y < H - half_h && x >= half_w && x < W - half_w)
+    {
+        for (int ky = -half_h; ky <= half_h; ++ky)
+        {
+            const int yy  = y + ky;
+            const int k_y = (ky + half_h) * ksw;
+            for (int kx = -half_w; kx <= half_w; ++kx)
+            {
+                const int32_t kval = static_cast<int32_t>(__ldg(&kernel[k_y + kx + half_w]));
+                const int     pidx = (yy * W + x + kx) * CH;
+#pragma unroll
+                for (int c = 0; c < CH; ++c)
+                {
+                    sums[c] += static_cast<int32_t>(__ldg(&src[pidx + c])) * kval;
+                }
+            }
+        }
+    }
+    else
+    {
+        for (int ky = -half_h; ky <= half_h; ++ky)
+        {
+            const int yy  = border_reflect_101_no_branch(y + ky, H);
+            const int k_y = (ky + half_h) * ksw;
+            for (int kx = -half_w; kx <= half_w; ++kx)
+            {
+                const int     xx   = border_reflect_101_no_branch(x + kx, W);
+                const int32_t kval = static_cast<int32_t>(__ldg(&kernel[k_y + kx + half_w]));
+                const int     pidx = (yy * W + xx) * CH;
+#pragma unroll
+                for (int c = 0; c < CH; ++c)
+                {
+                    sums[c] += static_cast<int32_t>(__ldg(&src[pidx + c])) * kval;
+                }
+            }
+        }
+    }
+
 #pragma unroll
     for (int c = 0; c < CH; ++c)
     {
-        float sum = 0;
-        // 卷积计算
-        for (int ky = -half_h; ky <= half_h; ++ky)
-        {
-            int yy = border_reflect_101(y + ky, H);
-            for (int kx = -half_w; kx <= half_w; ++kx)
-            {
-                int xx   = border_reflect_101(x + kx, W);
-                KT  kval = kernel[(ky + half_h) * ksw + (kx + half_w)];
-                sum += src[(yy * W + xx) * CH + c] * kval;
-            }
-        }
-        dst[base + c] = saturate_cast<uint8_t>(fabsf(sum)); // 等价于 cv2.convertScaleAbs(cv2.Sobel(img))
+        const int32_t v = abs(sums[c]);
+        dst[base + c]   = static_cast<uint8_t>(v > 255 ? 255 : v);
     }
 }
 
-template<typename T, typename CT, typename KT, int CH>
-__global__ void filter_2D_kernel(const T *__restrict__ src, CT *__restrict__ dst, const KT *__restrict__ kernel,
-                                 const int ksh, const int ksw, const int H, const int W, const int N)
+// 与 OpenCV CV_8U ufixedpoint16 比特对齐的可分离高斯水平/垂直核 (scale = 256)
+template<int CH>
+__global__ void gaussian_ufixed_h_kernel(const uint8_t *__restrict__ src, int32_t *__restrict__ tmp,
+                                         const int16_t *__restrict__ wx, const int ksw, const int H, const int W)
 {
-    const int tid = blockIdx.x * blockDim.x + threadIdx.x;
-    if (tid >= N)
+    const int x = blockIdx.x * blockDim.x + threadIdx.x;
+    const int y = blockIdx.y * blockDim.y + threadIdx.y;
+    if (x >= W || y >= H)
         return;
-
-    const int y = tid / W;
-    const int x = tid % W;
 
     const int half_w = ksw / 2;
+    const int row    = y * W;
+    const int base   = (row + x) * CH;
+
+    int32_t sums[CH];
+#pragma unroll
+    for (int c = 0; c < CH; ++c) sums[c] = 0;
+
+    for (int kx = -half_w; kx <= half_w; ++kx)
+    {
+        const int     xx = border_reflect_101_no_branch(x + kx, W);
+        const int32_t w  = static_cast<int32_t>(__ldg(&wx[kx + half_w]));
+        const int     pi = (row + xx) * CH;
+#pragma unroll
+        for (int c = 0; c < CH; ++c)
+        {
+            sums[c] += static_cast<int32_t>(__ldg(&src[pi + c])) * w;
+        }
+    }
+
+#pragma unroll
+    for (int c = 0; c < CH; ++c)
+    {
+        tmp[base + c] = sums[c];
+    }
+}
+
+template<int CH>
+__global__ void gaussian_ufixed_v_kernel(const int32_t *__restrict__ tmp, uint8_t *__restrict__ dst,
+                                         const int16_t *__restrict__ wy, const int ksh, const int H, const int W)
+{
+    const int x = blockIdx.x * blockDim.x + threadIdx.x;
+    const int y = blockIdx.y * blockDim.y + threadIdx.y;
+    if (x >= W || y >= H)
+        return;
+
     const int half_h = ksh / 2;
+    const int base   = (y * W + x) * CH;
 
-    const int base = tid * CH;
-
-    // 处理每个通道
+    int32_t sums[CH];
 #pragma unroll
-    for (int c = 0; c < CH; ++c)
+    for (int c = 0; c < CH; ++c) sums[c] = 0;
+
+    for (int ky = -half_h; ky <= half_h; ++ky)
     {
-        float sum = 0;
-        // 卷积计算
-        for (int ky = -half_h; ky <= half_h; ++ky)
+        const int     yy = border_reflect_101_no_branch(y + ky, H);
+        const int32_t w  = static_cast<int32_t>(__ldg(&wy[ky + half_h]));
+        const int     pi = (yy * W + x) * CH;
+#pragma unroll
+        for (int c = 0; c < CH; ++c)
         {
-            int yy = border_reflect_101(y + ky, H);
-            for (int kx = -half_w; kx <= half_w; ++kx)
-            {
-                int xx   = border_reflect_101(x + kx, W);
-                KT  kval = kernel[(ky + half_h) * ksw + (kx + half_w)];
-                sum += src[(yy * W + xx) * CH + c] * kval;
-            }
+            sums[c] += __ldg(&tmp[pi + c]) * w;
         }
-        dst[base + c] = saturate_cast<CT>(sum); // cv2.Sobel(img)
     }
-}
 
-template<typename T, typename CT, typename WT, int CH>
-__global__ void gaussian_blur_kernel(const T *src, T *dst, const WT *weights, const int ks_h, const int ks_w,
-                                     const int img_h, const int img_w, const int N)
-{
-    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
-    if (idx >= N)
-        return;
-
-    const int x = idx % img_w;
-    const int y = idx / img_w;
-
-    const int radius_h = ks_h / 2;
-    const int radius_w = ks_w / 2;
-
-    const int base = idx * CH;
-
-// 处理每个通道
 #pragma unroll
     for (int c = 0; c < CH; ++c)
     {
-        CT sum = 0;
-
-        // 遍历卷积核窗口
-        for (int ky = -radius_h; ky <= radius_h; ++ky)
-        {
-            const int yy = border_reflect_101(y + ky, img_h);
-            for (int kx = -radius_w; kx <= radius_w; ++kx)
-            {
-                const int xx = border_reflect_101(x + kx, img_w);
-
-                // 使用2D高斯权重
-                const int weight_y = ky + radius_h;
-                const int weight_x = kx + radius_w;
-                const WT  weight   = weights[weight_y * ks_w + weight_x];
-                sum += weight * src[(yy * img_w + xx) * CH + c];
-            }
-        }
-
-        dst[base + c] = saturate_cast<T>(sum);
+        const int32_t val = (sums[c] + (1 << 15)) >> 16;
+        dst[base + c]     = static_cast<uint8_t>(val < 0 ? 0 : (val > 255 ? 255 : val));
     }
 }
 
-template<typename T, int CH>
-__global__ void copyTo_kernel(const T *src, T *dst, const int N)
+#define TORCH_BINDING_EDGE_FILTER(name)                                                                           \
+    torch::Tensor name(torch::Tensor src, torch::Tensor dst, const torch::Tensor kernel, const int ksh,           \
+                       const int ksw)                                                                             \
+    {                                                                                                             \
+        CHECK_TORCH_TENSOR_DTYPE(src, torch::kUInt8)                                                              \
+        CHECK_TORCH_TENSOR_DTYPE(dst, torch::kUInt8)                                                              \
+        CHECK_TORCH_TENSOR_DTYPE(kernel, torch::kInt8)                                                            \
+        CHECK_TORCH_TENSOR_DEVICE(src)                                                                            \
+        CHECK_TORCH_TENSOR_DEVICE(dst)                                                                            \
+        CHECK_TORCH_TENSOR_DEVICE(kernel)                                                                         \
+        const int H  = src.size(0);                                                                               \
+        const int W  = src.size(1);                                                                               \
+        const int CH = src.dim() == 2 ? 1 : src.size(2);                                                          \
+        TORCH_CHECK(CH == 1 || CH == 3, "CH must be 1 or 3")                                                      \
+        dim3 block(32, 8);                                                                                        \
+        dim3 grid(divUp(W, 32), divUp(H, 8));                                                                     \
+        if (CH == 1)                                                                                              \
+            filter_2D_ScaleAbs_kernel<uint8_t, int8_t, 1>                                                         \
+                <<<grid, block>>>(src.data_ptr<uint8_t>(), dst.data_ptr<uint8_t>(), kernel.data_ptr<int8_t>(),    \
+                                  ksh, ksw, H, W);                                                                \
+        else                                                                                                      \
+            filter_2D_ScaleAbs_kernel<uint8_t, int8_t, 3>                                                         \
+                <<<grid, block>>>(src.data_ptr<uint8_t>(), dst.data_ptr<uint8_t>(), kernel.data_ptr<int8_t>(),    \
+                                  ksh, ksw, H, W);                                                                \
+        return dst;                                                                                               \
+    }
+
+TORCH_BINDING_EDGE_FILTER(sobel)
+TORCH_BINDING_EDGE_FILTER(scharr)
+TORCH_BINDING_EDGE_FILTER(laplacian)
+
+torch::Tensor gaussian_laplacian(torch::Tensor src, torch::Tensor dst, torch::Tensor tmp_u8, torch::Tensor tmp_i32,
+                                 const torch::Tensor gauss_w1d, const torch::Tensor lap_kernel, const int ksh,
+                                 const int ksw)
 {
-    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
-    if (idx >= N)
-        return;
-#pragma unroll
-    for (int c = 0; c < CH; ++c)
+    CHECK_TORCH_TENSOR_DTYPE(src, torch::kUInt8)
+    CHECK_TORCH_TENSOR_DTYPE(dst, torch::kUInt8)
+    CHECK_TORCH_TENSOR_DTYPE(tmp_u8, torch::kUInt8)
+    CHECK_TORCH_TENSOR_DTYPE(tmp_i32, torch::kInt32)
+    CHECK_TORCH_TENSOR_DTYPE(gauss_w1d, torch::kInt16)
+    CHECK_TORCH_TENSOR_DTYPE(lap_kernel, torch::kInt8)
+    CHECK_TORCH_TENSOR_DEVICE(src)
+    CHECK_TORCH_TENSOR_DEVICE(dst)
+    CHECK_TORCH_TENSOR_DEVICE(tmp_u8)
+    CHECK_TORCH_TENSOR_DEVICE(tmp_i32)
+    CHECK_TORCH_TENSOR_DEVICE(gauss_w1d)
+    CHECK_TORCH_TENSOR_DEVICE(lap_kernel)
+
+    const int H  = src.size(0);
+    const int W  = src.size(1);
+    const int CH = src.dim() == 2 ? 1 : src.size(2);
+    const int gk = static_cast<int>(gauss_w1d.numel());
+    TORCH_CHECK(CH == 1 || CH == 3, "CH must be 1 or 3")
+
+    dim3 block(32, 8);
+    dim3 grid(divUp(W, 32), divUp(H, 8));
+
+    if (CH == 1)
     {
-        dst[idx + c] = src[idx + c];
+        gaussian_ufixed_h_kernel<1><<<grid, block>>>(src.data_ptr<uint8_t>(), tmp_i32.data_ptr<int32_t>(),
+                                                     gauss_w1d.data_ptr<int16_t>(), gk, H, W);
+        gaussian_ufixed_v_kernel<1><<<grid, block>>>(tmp_i32.data_ptr<int32_t>(), tmp_u8.data_ptr<uint8_t>(),
+                                                     gauss_w1d.data_ptr<int16_t>(), gk, H, W);
+        filter_2D_ScaleAbs_kernel<uint8_t, int8_t, 1><<<grid, block>>>(
+            tmp_u8.data_ptr<uint8_t>(), dst.data_ptr<uint8_t>(), lap_kernel.data_ptr<int8_t>(), ksh, ksw, H, W);
     }
+    else
+    {
+        gaussian_ufixed_h_kernel<3><<<grid, block>>>(src.data_ptr<uint8_t>(), tmp_i32.data_ptr<int32_t>(),
+                                                     gauss_w1d.data_ptr<int16_t>(), gk, H, W);
+        gaussian_ufixed_v_kernel<3><<<grid, block>>>(tmp_i32.data_ptr<int32_t>(), tmp_u8.data_ptr<uint8_t>(),
+                                                     gauss_w1d.data_ptr<int16_t>(), gk, H, W);
+        filter_2D_ScaleAbs_kernel<uint8_t, int8_t, 3><<<grid, block>>>(
+            tmp_u8.data_ptr<uint8_t>(), dst.data_ptr<uint8_t>(), lap_kernel.data_ptr<int8_t>(), ksh, ksw, H, W);
+    }
+    return dst;
 }
-
-#define TORCH_BINDING_FILTER(tag, torch_type, element_type, cal_type, kernel_type, n_pack)                             \
-    void tag##_##element_type##_##cal_type##_##kernel_type(torch::Tensor src, torch::Tensor dst, torch::Tensor kernel, \
-                                                           const int ksh, const int ksw)                               \
-    {                                                                                                                  \
-        CHECK_TORCH_TENSOR_DTYPE(src, torch_type)                                                                      \
-        CHECK_TORCH_TENSOR_DEVICE(src)                                                                                 \
-        CHECK_TORCH_TENSOR_DEVICE(dst)                                                                                 \
-        CHECK_TORCH_TENSOR_DEVICE(kernel)                                                                              \
-                                                                                                                       \
-        const int H  = src.size(0);                                                                                    \
-        const int W  = src.size(1);                                                                                    \
-        const int CH = src.dim() == 2 ? 1 : src.size(2);                                                               \
-        const int N  = H * W;                                                                                          \
-        dim3      block(THREADS);                                                                                      \
-        dim3      grid(divUp(N, THREADS));                                                                             \
-                                                                                                                       \
-        filter_2D_ScaleAbs_kernel<element_type, cal_type, kernel_type, 1><<<grid, block>>>(                            \
-            reinterpret_cast<element_type *>(src.data_ptr()), reinterpret_cast<cal_type *>(dst.data_ptr()),            \
-            reinterpret_cast<kernel_type *>(kernel.data_ptr()), ksh, ksw, H, W, N);                                    \
-    }
-
-#define TORCH_BINDING_GAUSSIAN_LAPLACIAN(tag, th_type, element_type, cal_type, kernel_type, n_pack)                 \
-    void tag##_##element_type##_##cal_type##_##kernel_type(torch::Tensor src, torch::Tensor dst, torch::Tensor tmp, \
-                                                           torch::Tensor gaussian_kernel, torch::Tensor kernel,     \
-                                                           const int ksh, const int ksw)                            \
-    {                                                                                                               \
-        CHECK_TORCH_TENSOR_DTYPE(src, th_type)                                                                      \
-        CHECK_TORCH_TENSOR_DEVICE(src)                                                                              \
-        CHECK_TORCH_TENSOR_DEVICE(dst)                                                                              \
-                                                                                                                    \
-        const int H  = src.size(0);                                                                                 \
-        const int W  = src.size(1);                                                                                 \
-        const int CH = src.dim() == 2 ? 1 : src.size(2);                                                            \
-        const int N  = H * W;                                                                                       \
-        dim3      block(THREADS);                                                                                   \
-        dim3      grid(divUp(N, THREADS));                                                                          \
-        if (ksh == 1 && ksw == 1)                                                                                   \
-        {                                                                                                           \
-            copyTo_kernel<element_type, 1><<<grid, block>>>(reinterpret_cast<const element_type *>(src.data_ptr()), \
-                                                            reinterpret_cast<element_type *>(tmp.data_ptr()), N);   \
-            filter_2D_ScaleAbs_kernel<element_type, cal_type, kernel_type, 1><<<grid, block>>>(                     \
-                reinterpret_cast<element_type *>(tmp.data_ptr()), reinterpret_cast<cal_type *>(dst.data_ptr()),     \
-                reinterpret_cast<kernel_type *>(kernel.data_ptr()), 3, 3, H, W, N);                                 \
-        }                                                                                                           \
-        else                                                                                                        \
-        {                                                                                                           \
-            gaussian_blur_kernel<element_type, float, float, 1>                                                     \
-                <<<grid, block>>>(reinterpret_cast<const element_type *>(src.data_ptr()),                           \
-                                  reinterpret_cast<element_type *>(tmp.data_ptr()),                                 \
-                                  reinterpret_cast<const float *>(gaussian_kernel.data_ptr()), ksh, ksw, H, W, N);  \
-            filter_2D_ScaleAbs_kernel<element_type, cal_type, kernel_type, 1><<<grid, block>>>(                     \
-                reinterpret_cast<element_type *>(tmp.data_ptr()), reinterpret_cast<cal_type *>(dst.data_ptr()),     \
-                reinterpret_cast<kernel_type *>(kernel.data_ptr()), ksh, ksw, H, W, N);                             \
-        }                                                                                                           \
-    }
-
-TORCH_BINDING_FILTER(sobel, torch::kUInt8, uint8_t, int16_t, int8_t, 1)
-TORCH_BINDING_FILTER(sobel, torch::kUInt8, uint8_t, uint8_t, int8_t, 1)
-TORCH_BINDING_FILTER(scharr, torch::kUInt8, uint8_t, int16_t, int8_t, 1)
-TORCH_BINDING_FILTER(scharr, torch::kUInt8, uint8_t, uint8_t, int8_t, 1)
-TORCH_BINDING_FILTER(laplacian, torch::kUInt8, uint8_t, int16_t, int8_t, 1)
-TORCH_BINDING_FILTER(laplacian, torch::kUInt8, uint8_t, uint8_t, int8_t, 1)
-TORCH_BINDING_GAUSSIAN_LAPLACIAN(gaussian_laplacian, torch::kUInt8, uint8_t, uint8_t, int8_t, 1)
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
 {
-    TORCH_BINDING_COMMON_EXTENSION(sobel_uint8_t_int16_t_int8_t)
-    TORCH_BINDING_COMMON_EXTENSION(sobel_uint8_t_uint8_t_int8_t)
-    TORCH_BINDING_COMMON_EXTENSION(scharr_uint8_t_int16_t_int8_t)
-    TORCH_BINDING_COMMON_EXTENSION(scharr_uint8_t_uint8_t_int8_t)
-    TORCH_BINDING_COMMON_EXTENSION(laplacian_uint8_t_int16_t_int8_t)
-    TORCH_BINDING_COMMON_EXTENSION(laplacian_uint8_t_uint8_t_int8_t)
-    TORCH_BINDING_COMMON_EXTENSION(gaussian_laplacian_uint8_t_uint8_t_int8_t)
+    TORCH_BINDING_COMMON_EXTENSION(sobel)
+    TORCH_BINDING_COMMON_EXTENSION(scharr)
+    TORCH_BINDING_COMMON_EXTENSION(laplacian)
+    TORCH_BINDING_COMMON_EXTENSION(gaussian_laplacian)
 }

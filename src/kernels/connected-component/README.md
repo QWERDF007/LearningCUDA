@@ -3,10 +3,9 @@
 ## 介绍
 
 包含以下内容：
-- [x] connectedComponent (基础版连通域检测)
-- [x] connectedComponentWithStats (基础版连通域分析)
-- [x] connectedComponentWithStatsOptimized (warp优化版连通域分析)
-- [x] connectedComponentWithStatsOptimizedFast (更快的, 但精度略差)
+
+- [x] connectedComponent (块内压缩标签联合查找 CCA)
+- [x] connectedComponentWithStatsOptimized (Warp 级聚合连通域统计面积与外接框)
 
 ## 测试
 
@@ -29,81 +28,49 @@ python3 connected_component.py
 ----------------------------------------------------------------------------------------------------
                                              H=1024, W=1024
 ----------------------------------------------------------------------------------------------------
-                out_connectedComponent-4: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, labels(gpu=69351, cv=69351)
-                                          iters: 1000, time: 48.7027ms, avg: 0.0487ms
-                out_connectedComponent-8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, labels(gpu=3587, cv=3587)
-                                          iters: 1000, time: 72.3345ms, avg: 0.0723ms
-                 out_WithStats-4 (basic): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=69350, cv=69350
-                                          iters: 1000, time: 174.2616ms, avg: 0.1743ms
-                 out_WithStats-8 (basic): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=3586, cv=3586
-                                          iters: 1000, time: 794.9831ms, avg: 0.7950ms
-             out_WithStats-4 (optimized): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=69350, cv=69350
-                                          iters: 1000, time: 154.4170ms, avg: 0.1544ms
-             out_WithStats-8 (optimized): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=3586, cv=3586
-                                          iters: 1000, time: 190.4650ms, avg: 0.1905ms
-        out_WithStats-4 (optimized-fast): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=False, gpu=69350, cv=69350
-                                          iters: 1000, time: 146.4796ms, avg: 0.1465ms
-        out_WithStats-8 (optimized-fast): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=False, gpu=3586, cv=3586
-                                          iters: 1000, time: 188.7460ms, avg: 0.1887ms
+                out_connectedComponent-4: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, labels(gpu=69402, cv=69402)
+                                          iters: 1000, time: 48.5971ms, avg: 0.0486ms
+                out_connectedComponent-8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, labels(gpu=3536, cv=3536)
+                                          iters: 1000, time: 72.6089ms, avg: 0.0726ms
+             out_WithStats-4 (optimized): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=69401, cv=69401
+                                          iters: 1000, time: 154.0163ms, avg: 0.1540ms
+             out_WithStats-8 (optimized): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=3535, cv=3535
+                                          iters: 1000, time: 189.4011ms, avg: 0.1894ms
 ----------------------------------------------------------------------------------------------------
 ----------------------------------------------------------------------------------------------------
                                              H=1024, W=4096
 ----------------------------------------------------------------------------------------------------
-                out_connectedComponent-4: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, labels(gpu=276583, cv=276583)
-                                          iters: 1000, time: 247.4627ms, avg: 0.2475ms
-                out_connectedComponent-8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, labels(gpu=14084, cv=14084)
-                                          iters: 1000, time: 296.9320ms, avg: 0.2969ms
-                 out_WithStats-4 (basic): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=276582, cv=276582
-                                          iters: 1000, time: 695.2407ms, avg: 0.6952ms
-                 out_WithStats-8 (basic): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=14083, cv=14083
-                                          iters: 1000, time: 1807.5054ms, avg: 1.8075ms
-             out_WithStats-4 (optimized): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=276582, cv=276582
-                                          iters: 1000, time: 599.7953ms, avg: 0.5998ms
-             out_WithStats-8 (optimized): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=14083, cv=14083
-                                          iters: 1000, time: 664.4368ms, avg: 0.6644ms
-        out_WithStats-4 (optimized-fast): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=False, gpu=276582, cv=276582
-                                          iters: 1000, time: 598.2528ms, avg: 0.5983ms
-        out_WithStats-8 (optimized-fast): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=False, gpu=14083, cv=14083
-                                          iters: 1000, time: 662.1797ms, avg: 0.6622ms
+                out_connectedComponent-4: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, labels(gpu=276694, cv=276694)
+                                          iters: 1000, time: 246.6323ms, avg: 0.2466ms
+                out_connectedComponent-8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, labels(gpu=14096, cv=14096)
+                                          iters: 1000, time: 296.8688ms, avg: 0.2969ms
+             out_WithStats-4 (optimized): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=276693, cv=276693
+                                          iters: 1000, time: 598.4125ms, avg: 0.5984ms
+             out_WithStats-8 (optimized): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=14095, cv=14095
+                                          iters: 1000, time: 663.9047ms, avg: 0.6639ms
 ----------------------------------------------------------------------------------------------------
 ----------------------------------------------------------------------------------------------------
                                              H=4096, W=1024
 ----------------------------------------------------------------------------------------------------
-                out_connectedComponent-4: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, labels(gpu=277077, cv=277077)
-                                          iters: 1000, time: 254.4630ms, avg: 0.2545ms
-                out_connectedComponent-8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, labels(gpu=14037, cv=14037)
-                                          iters: 1000, time: 344.5454ms, avg: 0.3445ms
-                 out_WithStats-4 (basic): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=277076, cv=277076
-                                          iters: 1000, time: 698.1061ms, avg: 0.6981ms
-                 out_WithStats-8 (basic): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=14036, cv=14036
-                                          iters: 1000, time: 1848.4280ms, avg: 1.8484ms
-             out_WithStats-4 (optimized): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=277076, cv=277076
-                                          iters: 1000, time: 605.1569ms, avg: 0.6052ms
-             out_WithStats-8 (optimized): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=14036, cv=14036
-                                          iters: 1000, time: 717.8559ms, avg: 0.7179ms
-        out_WithStats-4 (optimized-fast): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=False, gpu=277076, cv=277076
-                                          iters: 1000, time: 597.5099ms, avg: 0.5975ms
-        out_WithStats-8 (optimized-fast): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=False, gpu=14036, cv=14036
-                                          iters: 1000, time: 713.6297ms, avg: 0.7136ms
+                out_connectedComponent-4: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, labels(gpu=277455, cv=277455)
+                                          iters: 1000, time: 254.5221ms, avg: 0.2545ms
+                out_connectedComponent-8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, labels(gpu=14077, cv=14077)
+                                          iters: 1000, time: 342.6578ms, avg: 0.3427ms
+             out_WithStats-4 (optimized): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=277454, cv=277454
+                                          iters: 1000, time: 602.9277ms, avg: 0.6029ms
+             out_WithStats-8 (optimized): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=14076, cv=14076
+                                          iters: 1000, time: 714.8201ms, avg: 0.7148ms
 ----------------------------------------------------------------------------------------------------
 ----------------------------------------------------------------------------------------------------
                                              H=4096, W=4096
 ----------------------------------------------------------------------------------------------------
-                out_connectedComponent-4: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, labels(gpu=1104676, cv=1104676)
-                                          iters: 1000, time: 957.8452ms, avg: 0.9578ms
-                out_connectedComponent-8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, labels(gpu=54921, cv=54921)
-                                          iters: 1000, time: 1145.0021ms, avg: 1.1450ms
-                 out_WithStats-4 (basic): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=1104675, cv=1104675
-                                          iters: 1000, time: 2695.6563ms, avg: 2.6957ms
-                 out_WithStats-8 (basic): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=54920, cv=54920
-                                          iters: 1000, time: 7100.1954ms, avg: 7.1002ms
-             out_WithStats-4 (optimized): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=1104675, cv=1104675
-                                          iters: 1000, time: 2312.6681ms, avg: 2.3127ms
-             out_WithStats-8 (optimized): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=54920, cv=54920
-                                          iters: 1000, time: 2653.3933ms, avg: 2.6534ms
-        out_WithStats-4 (optimized-fast): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=False, gpu=1104675, cv=1104675
-                                          iters: 1000, time: 2317.8024ms, avg: 2.3178ms
-        out_WithStats-8 (optimized-fast): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=False, gpu=54920, cv=54920
-                                          iters: 1000, time: 2641.8810ms, avg: 2.6419ms
+                out_connectedComponent-4: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, labels(gpu=1104015, cv=1104015)
+                                          iters: 1000, time: 955.6532ms, avg: 0.9557ms
+                out_connectedComponent-8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, labels(gpu=55300, cv=55300)
+                                          iters: 1000, time: 1140.2991ms, avg: 1.1403ms
+             out_WithStats-4 (optimized): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=1104014, cv=1104014
+                                          iters: 1000, time: 2306.7033ms, avg: 2.3067ms
+             out_WithStats-8 (optimized): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, num_match=True, area_match=True, bbox_match=True, gpu=55299, cv=55299
+                                          iters: 1000, time: 2656.0864ms, avg: 2.6561ms
 ----------------------------------------------------------------------------------------------------
 ```

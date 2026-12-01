@@ -122,40 +122,15 @@ for H, W in Sizes:
     b_u8 = torch.randint(0, 256, (H, W), dtype=torch.uint8).cuda().contiguous()
     c_u8 = torch.randint(0, 256, (H, W), dtype=torch.uint8).cuda().contiguous()
 
-    run_benchmark(partial(torch.sub, out=c_u8), a_u8, b_u8, "torch_sub_u8")
-
-    c_u8 = torch.randint(0, 256, (H, W), dtype=torch.uint8).cuda().contiguous()
-    run_benchmark(lib.elementwise_sub_uint8_t, a_u8, b_u8, "sub_u8", c_u8)
-
-    c_u8 = torch.randint(0, 256, (H, W), dtype=torch.uint8).cuda().contiguous()
-    run_benchmark(lib.elementwise_sub_2D_uint8_t, a_u8, b_u8, "sub_2D_u8", c_u8)
-
-    c_u8 = torch.randint(0, 256, (H, W), dtype=torch.uint8).cuda().contiguous()
-    run_benchmark(lib.elementwise_sub_32bit_uint8_t, a_u8, b_u8, "32bit_sub_u8", c_u8)
-
-    c_u8 = torch.randint(0, 256, (H, W), dtype=torch.uint8).cuda().contiguous()
-    run_benchmark(lib.elementwise_sub_128bit_uint8_t, a_u8, b_u8, "128bit_sub_u8", c_u8)
-
-    c_u8 = torch.randint(0, 256, (H, W), dtype=torch.uint8).cuda().contiguous()
-    run_benchmark(lib.elementwise_sub_32bit_2D_uint8_t, a_u8, b_u8, "32bit_sub_2D_u8", c_u8)
-
-    c_u8 = torch.randint(0, 256, (H, W), dtype=torch.uint8).cuda().contiguous()
-    run_benchmark(lib.elementwise_sub_128bit_2D_uint8_t, a_u8, b_u8, "128bit_sub_2D_u8", c_u8)
+    c_u8 = torch.zeros((H, W), dtype=torch.uint8).cuda().contiguous()
+    run_benchmark(lib.elementwise_sub_uint8_t, a_u8, b_u8, "128bit_sub_u8", c_u8)
     
     print("-" * 85)
 
-    # 创建uint8类型的测试张量
+    # 创建float32类型的测试张量
     a_f32 = torch.randn((H, W), dtype=torch.float32).cuda().contiguous()
     b_f32 = torch.randn((H, W), dtype=torch.float32).cuda().contiguous()
-    c_f32 = torch.randn((H, W), dtype=torch.float32).cuda().contiguous()
-
-    run_benchmark(partial(torch.sub, out=c_f32), a_f32, b_f32, "torch_sub_f32")
-    run_benchmark(lib.elementwise_sub_float, a_f32, b_f32, "sub_f32", c_f32)
-    
-    c_f32 = torch.randn((H, W), dtype=torch.float32).cuda().contiguous()
-    run_benchmark(lib.elementwise_sub_128bit_float, a_f32, b_f32, "128bit_sub_f32", c_f32)
-    
-    c_f32 = torch.randn((H, W), dtype=torch.float32).cuda().contiguous()
-    run_benchmark(lib.elementwise_sub_128bit_2D_float, a_f32, b_f32, "128bit_sub_2D_f32", c_f32)
+    c_f32 = torch.zeros((H, W), dtype=torch.float32).cuda().contiguous()
+    run_benchmark(lib.elementwise_sub_float, a_f32, b_f32, "128bit_sub_f32", c_f32)
 
     print("-" * 85)

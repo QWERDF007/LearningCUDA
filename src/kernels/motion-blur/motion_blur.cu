@@ -1,78 +1,121 @@
 #include "common.cuh"
 
-__global__ void genMotionKernelCUDA(float *dst, int width, int height, double angle, int dist)
+// 稀疏卷积核：仅遍历运动模糊核中非零 (dy, dx, weight) 偏移，避免 >90% 的无效零乘法。
+// 使用 2D Block (32x8) 与共享内存缓存稀疏偏移，消除整除与重复全局访存。
+template<typename T, typename CT, int CH>
+__global__ void motion_blur_sparse_kernel(const T *__restrict__ src, T *__restrict__ dst, const int *__restrict__ dy,
+                                          const int *__restrict__ dx, const float *__restrict__ weights, const int nnz,
+                                          const int H, const int W)
 {
-    double sinVal = sin(angle * M_PI / 180.0);
-    double cosVal = cos(angle * M_PI / 180.0);
+    constexpr int MAX_SMEM_NNZ = 512;
+    __shared__ int   s_dy[MAX_SMEM_NNZ];
+    __shared__ int   s_dx[MAX_SMEM_NNZ];
+    __shared__ float s_w[MAX_SMEM_NNZ];
 
-    int half = dist / 2;
-    int cx   = width / 2;
-    int cy   = height / 2;
-
-    int tid = threadIdx.x + blockIdx.x * blockDim.x;
-    if (tid > half)
-        return;
-
-    int offx = __float2int_rn(tid * cosVal);
-    int offy = __float2int_rn(tid * sinVal);
-
-    int pos1 = (cy + offy) * width + (cx + offx);
-    int pos2 = (cy - offy) * width + (cx - offx);
-    if (pos1 < width * height)
-        dst[pos1] = 1.f;
-    if (pos2 < width * height)
-        dst[pos2] = 1.f;
-}
-
-__global__ void conv2d_kernel(const uint8_t *src, uint8_t *dst, const float *kernel, const int kH, const int kW,
-                              const int H, const int W, const int N)
-{
-    const int tid = blockIdx.x * blockDim.x + threadIdx.x;
-    if (tid >= N)
-        return;
-
-    const int y = tid / W;
-    const int x = tid % W;
-
-    int kCenterX = kW / 2;
-    int kCenterY = kH / 2;
-
-    float sum = 0.0f;
-    for (int m = 0; m < kH; m++)
+    const int tid_blk = threadIdx.y * blockDim.x + threadIdx.x;
+    const int n_load  = min(nnz, MAX_SMEM_NNZ);
+    for (int i = tid_blk; i < n_load; i += blockDim.x * blockDim.y)
     {
-        int mm = kH - 1 - m; // kernel flipped
-        for (int n = 0; n < kW; n++)
+        s_dy[i] = dy[i];
+        s_dx[i] = dx[i];
+        s_w[i]  = weights[i];
+    }
+    __syncthreads();
+
+    const int x = blockIdx.x * blockDim.x + threadIdx.x;
+    const int y = blockIdx.y * blockDim.y + threadIdx.y;
+    if (x >= W || y >= H)
+        return;
+
+    const int base = (y * W + x) * CH;
+
+    CT sums[CH];
+#pragma unroll
+    for (int c = 0; c < CH; ++c) sums[c] = 0;
+
+    if (nnz <= MAX_SMEM_NNZ)
+    {
+#pragma unroll 4
+        for (int i = 0; i < nnz; ++i)
         {
-            int nn = kW - 1 - n;
-
-            int yy = y + (m - kCenterY);
-            int xx = x + (n - kCenterX);
-
-            if (xx >= 0 && xx < W && yy >= 0 && yy < H)
-                sum += src[yy * W + xx] * kernel[mm * kW + nn];
+            const int yy = y + s_dy[i];
+            const int xx = x + s_dx[i];
+            if (static_cast<unsigned>(yy) < static_cast<unsigned>(H) &&
+                static_cast<unsigned>(xx) < static_cast<unsigned>(W))
+            {
+                const float w        = s_w[i];
+                const int   src_base = (yy * W + xx) * CH;
+#pragma unroll
+                for (int c = 0; c < CH; ++c)
+                {
+                    sums[c] += static_cast<CT>(__ldg(&src[src_base + c])) * w;
+                }
+            }
         }
     }
-    dst[y * W + x] = saturate_cast<uint8_t>(sum);
+    else
+    {
+        for (int i = 0; i < nnz; ++i)
+        {
+            const int yy = y + dy[i];
+            const int xx = x + dx[i];
+            if (static_cast<unsigned>(yy) < static_cast<unsigned>(H) &&
+                static_cast<unsigned>(xx) < static_cast<unsigned>(W))
+            {
+                const float w        = weights[i];
+                const int   src_base = (yy * W + xx) * CH;
+#pragma unroll
+                for (int c = 0; c < CH; ++c)
+                {
+                    sums[c] += static_cast<CT>(__ldg(&src[src_base + c])) * w;
+                }
+            }
+        }
+    }
+
+#pragma unroll
+    for (int c = 0; c < CH; ++c)
+    {
+        dst[base + c] = saturate_cast<T>(sums[c]);
+    }
 }
 
-void motion_blur(torch::Tensor src, torch::Tensor dst, torch::Tensor kernel, const int KH, const int KW)
+torch::Tensor motion_blur(torch::Tensor src, torch::Tensor dst, const torch::Tensor dy, const torch::Tensor dx,
+                          const torch::Tensor weights)
 {
-    CHECK_TORCH_TENSOR_DTYPE(src, (torch::kUInt8))
-    CHECK_TORCH_TENSOR_DTYPE(dst, (torch::kUInt8))
-    CHECK_TORCH_TENSOR_DTYPE(kernel, (torch::kFloat32))
+    CHECK_TORCH_TENSOR_DTYPE(src, torch::kUInt8)
+    CHECK_TORCH_TENSOR_DTYPE(dst, torch::kUInt8)
+    CHECK_TORCH_TENSOR_DTYPE(dy, torch::kInt32)
+    CHECK_TORCH_TENSOR_DTYPE(dx, torch::kInt32)
+    CHECK_TORCH_TENSOR_DTYPE(weights, torch::kFloat32)
     CHECK_TORCH_TENSOR_DEVICE(src)
     CHECK_TORCH_TENSOR_DEVICE(dst)
-    CHECK_TORCH_TENSOR_DEVICE(kernel)
-    const int H = src.size(0);
-    const int W = src.size(1);
-    const int N = H * W;
+    CHECK_TORCH_TENSOR_DEVICE(dy)
+    CHECK_TORCH_TENSOR_DEVICE(dx)
+    CHECK_TORCH_TENSOR_DEVICE(weights)
 
-    dim3 block(THREADS);
-    dim3 grid(divUp(N, THREADS));
+    const int H   = src.size(0);
+    const int W   = src.size(1);
+    const int CH  = src.dim() == 2 ? 1 : src.size(2);
+    const int nnz = static_cast<int>(weights.numel());
+    TORCH_CHECK(CH == 1 || CH == 3, "CH must be 1 or 3")
 
-    conv2d_kernel<<<grid, block>>>(reinterpret_cast<const uint8_t *>(src.data_ptr()),
-                                   reinterpret_cast<uint8_t *>(dst.data_ptr()),
-                                   reinterpret_cast<const float *>(kernel.data_ptr()), KH, KW, H, W, N);
+    dim3 block(32, 8);
+    dim3 grid(divUp(W, 32), divUp(H, 8));
+
+    if (CH == 1)
+    {
+        motion_blur_sparse_kernel<uint8_t, float, 1>
+            <<<grid, block>>>(src.data_ptr<uint8_t>(), dst.data_ptr<uint8_t>(), dy.data_ptr<int32_t>(),
+                              dx.data_ptr<int32_t>(), weights.data_ptr<float>(), nnz, H, W);
+    }
+    else
+    {
+        motion_blur_sparse_kernel<uint8_t, float, 3>
+            <<<grid, block>>>(src.data_ptr<uint8_t>(), dst.data_ptr<uint8_t>(), dy.data_ptr<int32_t>(),
+                              dx.data_ptr<int32_t>(), weights.data_ptr<float>(), nnz, H, W);
+    }
+    return dst;
 }
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)

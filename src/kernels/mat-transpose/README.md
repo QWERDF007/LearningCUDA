@@ -4,6 +4,9 @@
 
 包含以下内容：
 
+- [x] mat_transpose_uint8_t (32x32 共享内存 Padding + uchar4 向量化无 bank conflict 转置)
+- [x] mat_transpose_float (32x32 共享内存 Padding + float4 向量化无 bank conflict 转置)
+
 ## 测试
 
 硬件：
@@ -24,16 +27,13 @@ python3 mat_transpose.py
 ```
 -------------------------------------------------------------------------------------
                                         H=4096, W=46000
-         out_u8_coalesced_read: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 15792.1064ms, avg: 15.7921ms
-        out_u8_coalesced_write: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 3011.9805ms, avg: 3.0120ms
-       out_u8x4_coalesced_read: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 14880.4593ms, avg: 14.8805ms
-      out_u8x4_coalesced_write: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 4777.3590ms, avg: 4.7774ms
-     out_u8x16_coalesced_write: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 9642.8680ms, avg: 9.6429ms
-    out_u8x4_coalesced_read_2d: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 5005.4069ms, avg: 5.0054ms
-   out_u8x4_coalesced_write_2d: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 1450.9816ms, avg: 1.4510ms
-  out_u8x16_coalesced_write_2d: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 523.3200ms, avg: 0.5233ms
-                 out_u8_shared: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 1702.0819ms, avg: 1.7021ms
-               out_u8_shared_2: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 1888.6795ms, avg: 1.8887ms
+             out_f32_transpose: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 2028.1487ms, avg: 2.0281ms
+              out_u8_transpose: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 524.4675ms, avg: 0.5245ms
+-------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------
+                                        H=4091, W=4093
+             out_f32_transpose: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 166.9908ms, avg: 0.1670ms
+              out_u8_transpose: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 52.4683ms, avg: 0.0525ms
 -------------------------------------------------------------------------------------
 ```
 

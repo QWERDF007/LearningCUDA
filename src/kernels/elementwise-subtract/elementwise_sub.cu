@@ -1,285 +1,104 @@
 #include "common.cuh"
 
-template<typename T>
-__global__ void elementwise_sub_kernel(T *a, T *b, T *c, const int N)
+/**
+ * @brief 128-bit 向量化 float32 逐元素减法（支持任意长度）
+ */
+__global__ void elementwise_sub_f32x4_kernel(const float *__restrict__ a, const float *__restrict__ b,
+                                             float *__restrict__ c, const int N)
 {
-    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int vec_idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int idx     = vec_idx * 4;
     if (idx >= N)
         return;
-    c[idx] = saturate_cast<T>(a[idx] - b[idx]);
+
+    if (idx + 4 <= N)
+    {
+        const float4 pa = reinterpret_cast<const float4 *>(a)[vec_idx];
+        const float4 pb = reinterpret_cast<const float4 *>(b)[vec_idx];
+        float4       pc;
+        pc.x                                   = pa.x - pb.x;
+        pc.y                                   = pa.y - pb.y;
+        pc.z                                   = pa.z - pb.z;
+        pc.w                                   = pa.w - pb.w;
+        reinterpret_cast<float4 *>(c)[vec_idx] = pc;
+    }
+    else
+    {
+        for (int i = idx; i < N; ++i)
+        {
+            c[i] = a[i] - b[i];
+        }
+    }
 }
 
-template<typename T>
-__global__ void elementwise_sub_2D_kernel(T *a, T *b, T *c, const int H, const int W, const int N)
+/**
+ * @brief 128-bit 向量化 uint8 饱和减法（__vsubus4 SIMD，匹配 cv2.subtract，支持任意长度）
+ */
+__global__ void elementwise_sub_u8x16_kernel(const uint8_t *__restrict__ a, const uint8_t *__restrict__ b,
+                                             uint8_t *__restrict__ c, const int N)
 {
-    const int x   = blockIdx.x * blockDim.x + threadIdx.x;
-    const int y   = blockIdx.y * blockDim.y + threadIdx.y;
-    const int idx = y * W + x;
+    const int vec_idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int idx     = vec_idx * 16;
     if (idx >= N)
         return;
-    c[idx] = saturate_cast<T>(a[idx] - b[idx]);
-}
 
-template<typename T>
-__global__ void elementwise_sub_32bit_kernel(const T *__restrict__ a, const T *__restrict__ b, T *c, const int N)
-{
-    if constexpr (std::is_same_v<T, float>)
+    if (idx + 16 <= N)
     {
-        const int idx = blockIdx.x * blockDim.x + threadIdx.x;
-        if (idx >= N)
-            return;
-        c[idx] = a[idx] - b[idx];
+        const uint4 pa = reinterpret_cast<const uint4 *>(a)[vec_idx];
+        const uint4 pb = reinterpret_cast<const uint4 *>(b)[vec_idx];
+        uint4       pc;
+        pc.x                                  = __vsubus4(pa.x, pb.x);
+        pc.y                                  = __vsubus4(pa.y, pb.y);
+        pc.z                                  = __vsubus4(pa.z, pb.z);
+        pc.w                                  = __vsubus4(pa.w, pb.w);
+        reinterpret_cast<uint4 *>(c)[vec_idx] = pc;
     }
-    else if constexpr (std::is_same_v<T, uint8_t>)
+    else
     {
-        const int idx = 4 * (blockIdx.x * blockDim.x + threadIdx.x);
-        if (idx >= N)
-            return;
-        uint8_t pack_a[4], pack_b[4], pack_c[4];
-        *reinterpret_cast<uint32_t *>(pack_a) = *reinterpret_cast<const uint32_t *>(&(a[idx]));
-        *reinterpret_cast<uint32_t *>(pack_b) = *reinterpret_cast<const uint32_t *>(&(b[idx]));
-#pragma unroll
-        for (int i = 0; i < 4; i++)
+        for (int i = idx; i < N; ++i)
         {
-            pack_c[i] = saturate_cast<uint8_t>(pack_a[i] - pack_b[i]);
+            c[i] = saturate_cast<uint8_t>(static_cast<int>(a[i]) - static_cast<int>(b[i]));
         }
-        *reinterpret_cast<uint32_t *>(&(c[idx])) = *reinterpret_cast<uint32_t *>(pack_c);
     }
 }
 
-template<typename T>
-__global__ void elementwise_sub_32bit_2D_kernel(const T *__restrict__ a, const T *__restrict__ b, T *c, const int H,
-                                                const int W, const int N)
+void elementwise_sub_uint8_t(torch::Tensor a, torch::Tensor b, torch::Tensor c)
 {
-    const int x = blockIdx.x * blockDim.x + threadIdx.x;
-    const int y = blockIdx.y * blockDim.y + threadIdx.y;
-    if constexpr (std::is_same_v<T, float>)
-    {
-        const int idx = y * W + x;
-        if (idx >= N)
-            return;
-        c[idx] = a[idx] - b[idx];
-    }
-    else if constexpr (std::is_same_v<T, uint8_t>)
-    {
-        const int idx = y * W + 4 * x;
-        if (idx >= N)
-            return;
+    CHECK_TORCH_TENSOR_DTYPE(a, torch::kUInt8)
+    CHECK_TORCH_TENSOR_DTYPE(b, torch::kUInt8)
+    CHECK_TORCH_TENSOR_DTYPE(c, torch::kUInt8)
+    CHECK_TORCH_TENSOR_DEVICE(a)
+    CHECK_TORCH_TENSOR_DEVICE(b)
+    CHECK_TORCH_TENSOR_DEVICE(c)
+    CHECK_TORCH_TENSOR_SAME_SIZE(a, b)
+    CHECK_TORCH_TENSOR_SAME_SIZE(a, c)
 
-        uint8_t pack_a[4], pack_b[4], pack_c[4];
-        *reinterpret_cast<uint32_t *>(pack_a) = *reinterpret_cast<const uint32_t *>(&(a[idx]));
-        *reinterpret_cast<uint32_t *>(pack_b) = *reinterpret_cast<const uint32_t *>(&(b[idx]));
-#pragma unroll
-        for (int i = 0; i < 4; i++)
-        {
-            pack_c[i] = saturate_cast<uint8_t>(pack_a[i] - pack_b[i]);
-        }
-        *reinterpret_cast<uint32_t *>(&(c[idx])) = *reinterpret_cast<uint32_t *>(pack_c);
-    }
+    const int N = static_cast<int>(a.numel());
+    dim3      block(THREADS);
+    dim3      grid(divUp(N, THREADS * 16));
+    elementwise_sub_u8x16_kernel<<<grid, block>>>(a.data_ptr<uint8_t>(), b.data_ptr<uint8_t>(), c.data_ptr<uint8_t>(),
+                                                  N);
 }
 
-template<typename T>
-__global__ void elementwise_sub_128bit_kernel(const T *__restrict__ a, const T *__restrict__ b, T *c, const int N)
+void elementwise_sub_float(torch::Tensor a, torch::Tensor b, torch::Tensor c)
 {
-    if constexpr (std::is_same_v<T, float>)
-    {
-        const int idx = 4 * (blockIdx.x * blockDim.x + threadIdx.x);
-        if (idx >= N)
-            return;
+    CHECK_TORCH_TENSOR_DTYPE(a, torch::kFloat32)
+    CHECK_TORCH_TENSOR_DTYPE(b, torch::kFloat32)
+    CHECK_TORCH_TENSOR_DTYPE(c, torch::kFloat32)
+    CHECK_TORCH_TENSOR_DEVICE(a)
+    CHECK_TORCH_TENSOR_DEVICE(b)
+    CHECK_TORCH_TENSOR_DEVICE(c)
+    CHECK_TORCH_TENSOR_SAME_SIZE(a, b)
+    CHECK_TORCH_TENSOR_SAME_SIZE(a, c)
 
-        float4 pack_a = *reinterpret_cast<const float4 *>(&(a[idx]));
-        float4 pack_b = *reinterpret_cast<const float4 *>(&(b[idx]));
-        float4 pack_c;
-
-        pack_c.x = pack_a.x - pack_b.x;
-        pack_c.y = pack_a.y - pack_b.y;
-        pack_c.z = pack_a.z - pack_b.z;
-        pack_c.w = pack_a.w - pack_b.w;
-
-        *reinterpret_cast<float4 *>(&(c[idx])) = pack_c;
-    }
-    else if constexpr (std::is_same_v<T, uint8_t>)
-    {
-        const int idx = 16 * (blockIdx.x * blockDim.x + threadIdx.x);
-        if (idx >= N)
-            return;
-
-        uint8_t pack_a[16], pack_b[16], pack_c[16];
-        *reinterpret_cast<uint4 *>(pack_a) = *reinterpret_cast<const uint4 *>(&(a[idx]));
-        *reinterpret_cast<uint4 *>(pack_b) = *reinterpret_cast<const uint4 *>(&(b[idx]));
-#pragma unroll
-        for (int i = 0; i < 16; i++)
-        {
-            pack_c[i] = saturate_cast<T>(pack_a[i] - pack_b[i]);
-        }
-        *reinterpret_cast<uint4 *>(&(c[idx])) = *reinterpret_cast<uint4 *>(pack_c);
-
-        // uint4 pack_a = __ldg(reinterpret_cast<const uint4 *>(&(a[idx])));
-        // uint4 pack_b = __ldg(reinterpret_cast<const uint4 *>(&(b[idx])));
-        // uint4 pack_c;
-
-        // pack_c.x = __vsub4(pack_a.x, pack_b.x);
-        // pack_c.y = __vsub4(pack_a.y, pack_b.y);
-        // pack_c.z = __vsub4(pack_a.z, pack_b.z);
-        // pack_c.w = __vsub4(pack_a.w, pack_b.w);
-
-        // *reinterpret_cast<uint4 *>(&(c[idx])) = pack_c;
-    }
+    const int N = static_cast<int>(a.numel());
+    dim3      block(THREADS);
+    dim3      grid(divUp(N, THREADS * 4));
+    elementwise_sub_f32x4_kernel<<<grid, block>>>(a.data_ptr<float>(), b.data_ptr<float>(), c.data_ptr<float>(), N);
 }
-
-template<typename T>
-__global__ void elementwise_sub_128bit_2D_kernel(const T *__restrict__ a, const T *__restrict__ b, T *c, const int H,
-                                                 const int W, const int N)
-{
-    const int x = blockIdx.x * blockDim.x + threadIdx.x;
-    const int y = blockIdx.y * blockDim.y + threadIdx.y;
-    if constexpr (std::is_same_v<T, float>)
-    {
-        const int idx = y * W + 4 * x;
-        if (idx >= N)
-            return;
-
-        float4 pack_a = *reinterpret_cast<const float4 *>(&(a[idx]));
-        float4 pack_b = *reinterpret_cast<const float4 *>(&(b[idx]));
-        float4 pack_c;
-
-        pack_c.x = pack_a.x - pack_b.x;
-        pack_c.y = pack_a.y - pack_b.y;
-        pack_c.z = pack_a.z - pack_b.z;
-        pack_c.w = pack_a.w - pack_b.w;
-
-        *reinterpret_cast<float4 *>(&(c[idx])) = pack_c;
-    }
-    else if constexpr (std::is_same_v<T, uint8_t>)
-    {
-        const int idx = y * W + 16 * x;
-        if (idx >= N)
-            return;
-
-        uint8_t pack_a[16], pack_b[16], pack_c[16];
-        *reinterpret_cast<uint4 *>(pack_a) = *reinterpret_cast<const uint4 *>(&(a[idx]));
-        *reinterpret_cast<uint4 *>(pack_b) = *reinterpret_cast<const uint4 *>(&(b[idx]));
-#pragma unroll
-        for (int i = 0; i < 16; i++)
-        {
-            pack_c[i] = saturate_cast<uint8_t>(pack_a[i] - pack_b[i]);
-        }
-        *reinterpret_cast<uint4 *>(&(c[idx])) = *reinterpret_cast<uint4 *>(pack_c);
-
-        // uint4 pack_a = __ldg(reinterpret_cast<const uint4 *>(&(a[idx])));
-        // uint4 pack_b = __ldg(reinterpret_cast<const uint4 *>(&(b[idx])));
-        // uint4 pack_c;
-
-        // pack_c.x = __vsub4(pack_a.x, pack_b.x);
-        // pack_c.y = __vsub4(pack_a.y, pack_b.y);
-        // pack_c.z = __vsub4(pack_a.z, pack_b.z);
-        // pack_c.w = __vsub4(pack_a.w, pack_b.w);
-
-        // *reinterpret_cast<uint4 *>(&(c[idx])) = pack_c;
-    }
-}
-
-#define TORCH_BINDING_ELEM_SUB(torch_type, element_type, n_pack)                                                  \
-    void elementwise_sub_##element_type(torch::Tensor a, torch::Tensor b, torch::Tensor c)                        \
-    {                                                                                                             \
-        CHECK_TORCH_TENSOR_DTYPE(a, torch_type)                                                                   \
-        CHECK_TORCH_TENSOR_DTYPE(b, torch_type)                                                                   \
-        CHECK_TORCH_TENSOR_DTYPE(c, torch_type)                                                                   \
-                                                                                                                  \
-        CHECK_TORCH_TENSOR_DEVICE(a)                                                                              \
-        CHECK_TORCH_TENSOR_DEVICE(b)                                                                              \
-        CHECK_TORCH_TENSOR_DEVICE(c)                                                                              \
-                                                                                                                  \
-        const int N = a.numel();                                                                                  \
-        dim3      block(THREADS / n_pack);                                                                        \
-        dim3      grid((N + THREADS - 1) / THREADS);                                                              \
-        elementwise_sub_kernel<element_type><<<grid, block>>>(reinterpret_cast<element_type *>(a.data_ptr()),     \
-                                                              reinterpret_cast<element_type *>(b.data_ptr()),     \
-                                                              reinterpret_cast<element_type *>(c.data_ptr()), N); \
-    }
-
-#define TORCH_BINDING_ELEM_SUB_2D(torch_type, element_type, n_pack)                                         \
-    void elementwise_sub_2D_##element_type(torch::Tensor a, torch::Tensor b, torch::Tensor c)               \
-    {                                                                                                       \
-        CHECK_TORCH_TENSOR_DTYPE(a, torch_type)                                                             \
-        CHECK_TORCH_TENSOR_DTYPE(b, torch_type)                                                             \
-        CHECK_TORCH_TENSOR_DTYPE(c, torch_type)                                                             \
-                                                                                                            \
-        CHECK_TORCH_TENSOR_DEVICE(a)                                                                        \
-        CHECK_TORCH_TENSOR_DEVICE(b)                                                                        \
-        CHECK_TORCH_TENSOR_DEVICE(c)                                                                        \
-                                                                                                            \
-        const int H = a.size(0);                                                                            \
-        const int W = a.size(1);                                                                            \
-        const int N = H * W;                                                                                \
-        dim3      block(32, 32);                                                                            \
-        dim3      grid(divUp(W, block.x *n_pack), divUp(H, block.y));                                       \
-        elementwise_sub_2D_kernel<element_type><<<grid, block>>>(                                           \
-            reinterpret_cast<element_type *>(a.data_ptr()), reinterpret_cast<element_type *>(b.data_ptr()), \
-            reinterpret_cast<element_type *>(c.data_ptr()), H, W, N);                                       \
-    }
-
-#define TORCH_BINDING_ELEM_SUB_TEMPLATE(tag, torch_type, element_type, n_pack)                              \
-    void elementwise_sub_##tag##_##element_type(torch::Tensor a, torch::Tensor b, torch::Tensor c)          \
-    {                                                                                                       \
-        CHECK_TORCH_TENSOR_DTYPE(a, torch_type)                                                             \
-        CHECK_TORCH_TENSOR_DTYPE(b, torch_type)                                                             \
-        CHECK_TORCH_TENSOR_DTYPE(c, torch_type)                                                             \
-                                                                                                            \
-        CHECK_TORCH_TENSOR_DEVICE(a)                                                                        \
-        CHECK_TORCH_TENSOR_DEVICE(b)                                                                        \
-        CHECK_TORCH_TENSOR_DEVICE(c)                                                                        \
-                                                                                                            \
-        const int N = a.numel();                                                                            \
-        dim3      block(THREADS / n_pack);                                                                  \
-        dim3      grid((N + THREADS - 1) / THREADS);                                                        \
-        elementwise_sub_##tag##_kernel<element_type><<<grid, block>>>(                                      \
-            reinterpret_cast<element_type *>(a.data_ptr()), reinterpret_cast<element_type *>(b.data_ptr()), \
-            reinterpret_cast<element_type *>(c.data_ptr()), N);                                             \
-    }
-
-#define TORCH_BINDING_ELEM_SUB_TEMPLATE_2D(tag, torch_type, element_type, n_pack)                           \
-    void elementwise_sub_##tag##_##element_type(torch::Tensor a, torch::Tensor b, torch::Tensor c)          \
-    {                                                                                                       \
-        CHECK_TORCH_TENSOR_DTYPE(a, torch_type)                                                             \
-        CHECK_TORCH_TENSOR_DTYPE(b, torch_type)                                                             \
-        CHECK_TORCH_TENSOR_DTYPE(c, torch_type)                                                             \
-                                                                                                            \
-        CHECK_TORCH_TENSOR_DEVICE(a)                                                                        \
-        CHECK_TORCH_TENSOR_DEVICE(b)                                                                        \
-        CHECK_TORCH_TENSOR_DEVICE(c)                                                                        \
-                                                                                                            \
-        const int H = a.size(0);                                                                            \
-        const int W = a.size(1);                                                                            \
-        const int N = H * W;                                                                                \
-        dim3      block(32, 32);                                                                            \
-        dim3      grid(divUp(W, block.x *n_pack), divUp(H, block.y));                                       \
-        elementwise_sub_##tag##_kernel<element_type><<<grid, block>>>(                                      \
-            reinterpret_cast<element_type *>(a.data_ptr()), reinterpret_cast<element_type *>(b.data_ptr()), \
-            reinterpret_cast<element_type *>(c.data_ptr()), H, W, N);                                       \
-    }
-
-TORCH_BINDING_ELEM_SUB(torch::kFloat32, float, 1)
-TORCH_BINDING_ELEM_SUB(torch::kUInt8, uint8_t, 1)
-
-TORCH_BINDING_ELEM_SUB_2D(torch::kUInt8, uint8_t, 1)
-
-TORCH_BINDING_ELEM_SUB_TEMPLATE(32bit, torch::kUInt8, uint8_t, 4)
-TORCH_BINDING_ELEM_SUB_TEMPLATE(128bit, torch::kUInt8, uint8_t, 16)
-TORCH_BINDING_ELEM_SUB_TEMPLATE(128bit, torch::kFloat32, float, 4)
-TORCH_BINDING_ELEM_SUB_TEMPLATE_2D(32bit_2D, torch::kUInt8, uint8_t, 4)
-TORCH_BINDING_ELEM_SUB_TEMPLATE_2D(128bit_2D, torch::kUInt8, uint8_t, 16)
-TORCH_BINDING_ELEM_SUB_TEMPLATE_2D(128bit_2D, torch::kFloat32, float, 4)
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
 {
-    TORCH_BINDING_COMMON_EXTENSION(elementwise_sub_float)
     TORCH_BINDING_COMMON_EXTENSION(elementwise_sub_uint8_t)
-    TORCH_BINDING_COMMON_EXTENSION(elementwise_sub_2D_uint8_t)
-    TORCH_BINDING_COMMON_EXTENSION(elementwise_sub_32bit_uint8_t)
-    TORCH_BINDING_COMMON_EXTENSION(elementwise_sub_128bit_uint8_t)
-    TORCH_BINDING_COMMON_EXTENSION(elementwise_sub_128bit_float)
-    TORCH_BINDING_COMMON_EXTENSION(elementwise_sub_32bit_2D_uint8_t)
-    TORCH_BINDING_COMMON_EXTENSION(elementwise_sub_128bit_2D_uint8_t)
-    TORCH_BINDING_COMMON_EXTENSION(elementwise_sub_128bit_2D_float)
+    TORCH_BINDING_COMMON_EXTENSION(elementwise_sub_float)
 }

@@ -1,491 +1,267 @@
 #include "common.cuh"
 
-template<typename T, typename CT, typename KT, int CH>
-__global__ void filter_h_kernel(const T *__restrict__ src, CT *__restrict__ dst, const KT *__restrict__ kernel,
-                                const int ksize, const int H, const int W, const int N)
+// 融合 Sobel X/Y + 梯度幅值计算：单次读取源图像并同时计算 dx、dy 与 mag (L1/L2)，
+// 使用 2D Block (32x8) 消除 1D 除法取模运算。
+__global__ void sobel_mag_kernel(const uint8_t *__restrict__ src, int16_t *__restrict__ dx_out,
+                                 int16_t *__restrict__ dy_out, int32_t *__restrict__ mag_out,
+                                 const int8_t *__restrict__ kernelx, const int8_t *__restrict__ kernely,
+                                 const int apertureSize, const int H, const int W, const bool L2)
 {
-    const int tid = blockIdx.x * blockDim.x + threadIdx.x;
-    if (tid >= N)
+    const int x = blockIdx.x * blockDim.x + threadIdx.x;
+    const int y = blockIdx.y * blockDim.y + threadIdx.y;
+    if (x >= W || y >= H)
         return;
 
-    const int y = tid / W;
-    const int x = tid % W;
+    const int half = apertureSize / 2;
+    int32_t   sx   = 0;
+    int32_t   sy   = 0;
 
-    const int anchor = ksize / 2;
-
-    const int base = tid * CH;
-
-    // 处理每个通道
-#pragma unroll
-    for (int c = 0; c < CH; ++c)
+    if (x >= half && x < W - half && y >= half && y < H - half)
     {
-        float sum = 0;
-        // 卷积计算
-        for (int k = 0; k < ksize; ++k)
+        for (int ky = -half; ky <= half; ++ky)
         {
-            int xx = border_reflect_101(x + k - anchor, W);
-            sum += src[(y * W + xx) * CH + c] * kernel[k];
-        }
-        dst[base + c] = saturate_cast<CT>(sum); // cv2.Sobel(img)
-    }
-}
-
-template<typename T, typename CT, typename KT, int CH>
-__global__ void filter_v_kernel(const T *__restrict__ src, CT *__restrict__ dst, const KT *__restrict__ kernel,
-                                const int ksize, const int H, const int W, const int N)
-{
-    const int tid = blockIdx.x * blockDim.x + threadIdx.x;
-    if (tid >= N)
-        return;
-
-    const int y = tid / W;
-    const int x = tid % W;
-
-    const int anchor = ksize / 2;
-
-    const int base = tid * CH;
-
-    // 处理每个通道
-#pragma unroll
-    for (int c = 0; c < CH; ++c)
-    {
-        float sum = 0;
-        // 卷积计算
-        for (int k = 0; k < ksize; ++k)
-        {
-            int yy = border_reflect_101(y + k - anchor, H);
-            sum += src[(yy * W + x) * CH + c] * kernel[k];
-        }
-        dst[base + c] = saturate_cast<CT>(sum); // cv2.Sobel(img)
-    }
-}
-
-template<typename T, typename CT, typename KT, int CH>
-__global__ void filter_2D_kernel(const T *__restrict__ src, CT *__restrict__ dst, const KT *__restrict__ kernel,
-                                 const int ksh, const int ksw, const int H, const int W, const int N)
-{
-    const int tid = blockIdx.x * blockDim.x + threadIdx.x;
-    if (tid >= N)
-        return;
-
-    const int y = tid / W;
-    const int x = tid % W;
-
-    const int half_w = ksw / 2;
-    const int half_h = ksh / 2;
-
-    const int base = tid * CH;
-
-    // 处理每个通道
-#pragma unroll
-    for (int c = 0; c < CH; ++c)
-    {
-        float sum = 0;
-        // 卷积计算
-        for (int ky = -half_h; ky <= half_h; ++ky)
-        {
-            int yy = border_reflect_101(y + ky, H);
-            for (int kx = -half_w; kx <= half_w; ++kx)
+            const int yy   = y + ky;
+            const int krow = (ky + half) * apertureSize + half;
+            for (int kx = -half; kx <= half; ++kx)
             {
-                int xx   = border_reflect_101(x + kx, W);
-                KT  kval = kernel[(ky + half_h) * ksw + (kx + half_w)];
-                sum += src[(yy * W + xx) * CH + c] * kval;
+                const int32_t pix = static_cast<int32_t>(__ldg(&src[yy * W + x + kx]));
+                sx += pix * static_cast<int32_t>(__ldg(&kernelx[krow + kx]));
+                sy += pix * static_cast<int32_t>(__ldg(&kernely[krow + kx]));
             }
         }
-        dst[base + c] = saturate_cast<CT>(sum); // cv2.Sobel(img)
     }
-}
-
-////////////////////////////////////////////////////////////////////////////////////
-// 计算梯度幅值 (L1 / L2)
-////////////////////////////////////////////////////////////////////////////////////
-__global__ void magnitudeKernel(const int16_t *dx, const int16_t *dy, int32_t *mag, const int width, const int height,
-                                const bool L2)
-{
-    int x = blockIdx.x * blockDim.x + threadIdx.x;
-    int y = blockIdx.y * blockDim.y + threadIdx.y;
-    if (x >= width || y >= height)
-        return;
-
-    int idx = y * width + x;
-
-    int gx = dx[idx];
-    int gy = dy[idx];
-
-    if (L2)
-        mag[idx] = gx * gx + gy * gy;
     else
-        mag[idx] = abs(gx) + abs(gy);
+    {
+        for (int ky = -half; ky <= half; ++ky)
+        {
+            const int yy   = border_reflect_101_no_branch(y + ky, H);
+            const int krow = (ky + half) * apertureSize + half;
+            for (int kx = -half; kx <= half; ++kx)
+            {
+                const int     xx  = border_reflect_101_no_branch(x + kx, W);
+                const int32_t pix = static_cast<int32_t>(__ldg(&src[yy * W + xx]));
+                sx += pix * static_cast<int32_t>(__ldg(&kernelx[krow + kx]));
+                sy += pix * static_cast<int32_t>(__ldg(&kernely[krow + kx]));
+            }
+        }
+    }
+
+    const int16_t gx  = saturate_cast<int16_t>(sx);
+    const int16_t gy  = saturate_cast<int16_t>(sy);
+    const int     idx = y * W + x;
+    dx_out[idx]       = gx;
+    dy_out[idx]       = gy;
+    const int32_t gx32 = static_cast<int32_t>(gx);
+    const int32_t gy32 = static_cast<int32_t>(gy);
+    mag_out[idx]       = L2 ? (gx32 * gx32 + gy32 * gy32) : (abs(gx32) + abs(gy32));
 }
 
-static const int TG22 = 13573;
+static constexpr int TG22 = 13573;
 
-////////////////////////////////////////////////////////////////////////////////////
-// 非极大值抑制 + 双阈值
-// 输出 map:
-//   0 = 非边
-//   1 = 弱边
-//   2 = 强边
-////////////////////////////////////////////////////////////////////////////////////
-__global__ void nmsThresholdKernel(const int16_t *dx, const int16_t *dy, const int32_t *mag, int32_t *map,
-                                   const int width, const int height, const int low, const int high, bool L2)
+// 非极大值抑制 + 双阈值分类 (0=非边缘, 1=弱边缘, 2=强边缘)
+__global__ void nms_threshold_kernel(const int16_t *__restrict__ dx, const int16_t *__restrict__ dy,
+                                     const int32_t *__restrict__ mag, uint8_t *__restrict__ map, const int width,
+                                     const int height, const int low, const int high)
 {
     const int tx = blockIdx.x * blockDim.x + threadIdx.x;
     const int ty = blockIdx.y * blockDim.y + threadIdx.y;
-    if (tx <= 0 || tx >= width - 1 || ty <= 0 || ty >= height - 1)
+    if (tx >= width || ty >= height)
         return;
 
     const int idx = ty * width + tx;
-
-    const int m = mag[idx]; // 梯度幅值
-    if (m <= low)
+    if (tx == 0 || tx == width - 1 || ty == 0 || ty == height - 1)
     {
-        map[idx] = 0; // 低于低阈值，标记为非边缘
+        map[idx] = 0;
         return;
     }
 
-    short xs = dx[idx];
-    short ys = dy[idx];
-
-    int x = (int)abs(xs);
-    int y = (int)abs(ys) << 15;
-
-    int tg22x = x * TG22; // TG22=13573，tan(22.5°)的近似值
-
-    // 幅值环形缓冲区：_mag_p(前一行), _mag_a(当前行), _mag_n(后一行)
-
-    // 根据梯度方向判断局部最大值
-    bool isMax = false;
-    if (y < tg22x) // 水平方向（0°/180°）
+    const int32_t m = __ldg(&mag[idx]);
+    if (m <= low)
     {
-        isMax = (m > mag[idx - 1] && m >= mag[idx + 1]);
+        map[idx] = 0;
+        return;
+    }
+
+    const int16_t xs    = __ldg(&dx[idx]);
+    const int16_t ys    = __ldg(&dy[idx]);
+    const int     x     = abs(static_cast<int>(xs));
+    const int     y     = abs(static_cast<int>(ys)) << 15;
+    const int     tg22x = x * TG22;
+
+    bool isMax = false;
+    if (y < tg22x)
+    {
+        isMax = (m > __ldg(&mag[idx - 1]) && m >= __ldg(&mag[idx + 1]));
     }
     else
     {
-        int tg67x = tg22x + (x << 16); // tan(67.5°)的近似值
-
-        if (y > tg67x) // 垂直方向（90°/270°）
+        const int tg67x = tg22x + (x << 16);
+        if (y > tg67x)
         {
-            isMax = (m > mag[idx - width] && m >= mag[idx + width]);
+            isMax = (m > __ldg(&mag[idx - width]) && m >= __ldg(&mag[idx + width]));
         }
-        else // 对角线方向（45°/135°或-45°/-135°）
+        else
         {
-            int s = (xs ^ ys) < 0 ? -1 : 1;
-            isMax = (m > mag[idx - width - s] && m > mag[idx + width + s]);
+            const int s = (xs ^ ys) < 0 ? -1 : 1;
+            isMax       = (m > __ldg(&mag[idx - width - s]) && m > __ldg(&mag[idx + width + s]));
         }
     }
 
-    if (isMax)
-    {
-        map[idx] = m > high ? 2 : 1;
-    }
-
-    // float gx = dx[idx];
-    // float gy = dy[idx];
-
-    // float ang = atan2f(gy, gx) * 180.0f / 3.14159265f;
-    // if (ang < 0)
-    //     ang += 180.0f;
-
-    // float m1, m2;
-
-    // if (ang < 22.5f || ang >= 157.5f)
-    // {
-    //     m1 = mag[idx - 1];
-    //     m2 = mag[idx + 1];
-    // }
-    // else if (ang < 67.5f)
-    // {
-    //     m1 = mag[idx - width + 1];
-    //     m2 = mag[idx + width - 1];
-    // }
-    // else if (ang < 112.5f)
-    // {
-    //     m1 = mag[idx - width];
-    //     m2 = mag[idx + width];
-    // }
-    // else
-    // {
-    //     m1 = mag[idx - width - 1];
-    //     m2 = mag[idx + width + 1];
-    // }
-
-    // if (m < m1 || m < m2)
-    // {
-    //     map[idx] = 0;
-    //     return;
-    // }
-
-    // map[idx] = (m > high ? 2 : 1);
+    map[idx] = isMax ? (m > high ? 2 : 1) : 0;
 }
 
-////////////////////////////////////////////////////////////////////////////////////
-// Hysteresis: weak → strong
-////////////////////////////////////////////////////////////////////////////////////
-__global__ void hysteresisKernel(int32_t *map, int32_t *const d_changed, int width, const int height)
+// 共享内存块内迟滞连接：在 32x16 块内本地传播强边缘，大幅减少全局同步轮次
+__global__ void hysteresis_shared_kernel(uint8_t *__restrict__ map, int32_t *__restrict__ d_changed, const int width,
+                                         const int height)
 {
-    int x = blockIdx.x * blockDim.x + threadIdx.x;
-    int y = blockIdx.y * blockDim.y + threadIdx.y;
-    if (x <= 0 || x >= width - 1 || y <= 0 || y >= height - 1)
-        return;
+    constexpr int BW = 32;
+    constexpr int BH = 16;
+    __shared__ uint8_t s_map[BH + 2][BW + 2];
+    __shared__ int     s_local_changed;
+    __shared__ int     s_tile_dirty;
 
-    int idx = y * width + x;
+    const int tx = threadIdx.x;
+    const int ty = threadIdx.y;
+    const int gx = blockIdx.x * BW + tx;
+    const int gy = blockIdx.y * BH + ty;
 
-    if (map[idx] != 1) // 非弱边
-        return;
+    if (tx == 0 && ty == 0)
+        s_tile_dirty = 0;
 
-    // 8邻域
-    for (int dy = -1; dy <= 1; dy++)
-        for (int dx = -1; dx <= 1; dx++)
-        {
-            if (dx == 0 && dy == 0)
-                continue;
-            if (map[idx + dy * width + dx] == 2)
-            {
-                map[idx] = 2;
-                atomicExch(d_changed, 1);
-                return;
-            }
-        }
-}
+    // 加载中心像素 + 1 像素光环
+    const int lx = tx + 1;
+    const int ly = ty + 1;
 
-__global__ void buildInitialQueue(const int32_t *map, int *queue, int *queue_tail, int width, int height)
-{
-    int x = blockIdx.x * blockDim.x + threadIdx.x;
-    int y = blockIdx.y * blockDim.y + threadIdx.y;
-    if (x >= width || y >= height)
-        return;
+    uint8_t center = 0;
+    if (gx < width && gy < height)
+        center = map[gy * width + gx];
+    s_map[ly][lx] = center;
 
-    int idx = y * width + x;
+    if (tx == 0)
+        s_map[ly][0] = (gx > 0 && gy < height) ? map[gy * width + (gx - 1)] : 0;
+    if (tx == BW - 1)
+        s_map[ly][BW + 1] = (gx + 1 < width && gy < height) ? map[gy * width + (gx + 1)] : 0;
+    if (ty == 0)
+        s_map[0][lx] = (gy > 0 && gx < width) ? map[(gy - 1) * width + gx] : 0;
+    if (ty == BH - 1)
+        s_map[BH + 1][lx] = (gy + 1 < height && gx < width) ? map[(gy + 1) * width + gx] : 0;
 
-    if (map[idx] == 2)
-    {
-        int pos    = atomicAdd(queue_tail, 1);
-        queue[pos] = idx;
-    }
-}
+    if (tx == 0 && ty == 0)
+        s_map[0][0] = (gx > 0 && gy > 0) ? map[(gy - 1) * width + (gx - 1)] : 0;
+    if (tx == BW - 1 && ty == 0)
+        s_map[0][BW + 1] = (gx + 1 < width && gy > 0) ? map[(gy - 1) * width + (gx + 1)] : 0;
+    if (tx == 0 && ty == BH - 1)
+        s_map[BH + 1][0] = (gx > 0 && gy + 1 < height) ? map[(gy + 1) * width + (gx - 1)] : 0;
+    if (tx == BW - 1 && ty == BH - 1)
+        s_map[BH + 1][BW + 1] = (gx + 1 < width && gy + 1 < height) ? map[(gy + 1) * width + (gx + 1)] : 0;
 
-__global__ void hysteresisDevice(int32_t *map, int *queue, int *queue_head, int *queue_tail, int width, int height)
-{
+    __syncthreads();
+
+    const bool inside = (gx > 0 && gx < width - 1 && gy > 0 && gy < height - 1);
+
+    // 块内迭代传播直至稳定
     while (true)
     {
-        int pos = atomicAdd(queue_head, 1);
-        if (pos >= *queue_tail)
-            break;
-
-        int idx = queue[pos];
-
-        int x = idx % width;
-        int y = idx / width;
-
-        // 8 neighbors
-        for (int dy = -1; dy <= 1; dy++)
-            for (int dx = -1; dx <= 1; dx++)
-            {
-                if (dx == 0 && dy == 0)
-                    continue;
-
-                int nx = x + dx;
-                int ny = y + dy;
-                if (nx <= 0 || nx >= width - 1 || ny <= 0 || ny >= height - 1)
-                    continue;
-
-                int nidx = ny * width + nx;
-
-                // weak → strong
-                if (map[nidx] == 1)
-                {
-                    // promote
-                    if (atomicCAS((int *)&map[nidx], 1, 2) == 1)
-                    {
-                        // push into queue
-                        int qpos    = atomicAdd(queue_tail, 1);
-                        queue[qpos] = nidx;
-                    }
-                }
-            }
-    }
-}
-
-__device__ int d_changed;
-
-__global__ void hysteresisKernelDevice(int32_t *mapA, int32_t *mapB, int width, int height)
-{
-    int N = width * height;
-
-    while (true)
-    {
-        if (threadIdx.x == 0 && blockIdx.x == 0)
-            d_changed = 0;
+        if (tx == 0 && ty == 0)
+            s_local_changed = 0;
         __syncthreads();
 
-        int idx = blockIdx.x * blockDim.x + threadIdx.x;
-        if (idx < N)
+        if (inside && s_map[ly][lx] == 1)
         {
-            int32_t v = mapA[idx];
-
-            if (v == 1)
+            if (s_map[ly - 1][lx - 1] == 2 || s_map[ly - 1][lx] == 2 || s_map[ly - 1][lx + 1] == 2 ||
+                s_map[ly][lx - 1] == 2 || s_map[ly][lx + 1] == 2 || s_map[ly + 1][lx - 1] == 2 ||
+                s_map[ly + 1][lx] == 2 || s_map[ly + 1][lx + 1] == 2)
             {
-                int x = idx % width;
-                int y = idx / width;
-
-                if (x > 0 && x < width - 1 && y > 0 && y < height - 1)
-                {
-                    for (int dy = -1; dy <= 1; dy++)
-                        for (int dx = -1; dx <= 1; dx++)
-                        {
-                            if (dx == 0 && dy == 0)
-                                continue;
-                            if (mapA[idx + dy * width + dx] == 2)
-                            {
-                                v = 2;
-                                atomicExch(&d_changed, 1);
-                                goto done;
-                            }
-                        }
-                }
+                s_map[ly][lx]   = 2;
+                s_local_changed = 1;
+                s_tile_dirty    = 1;
             }
-
-done:
-            mapB[idx] = v;
         }
-
         __syncthreads();
 
-        if (d_changed == 0)
+        if (s_local_changed == 0)
             break;
+    }
 
-        // swap
-        int32_t *tmp = mapA;
-        mapA         = mapB;
-        mapB         = tmp;
-
-        __syncthreads();
+    if (s_tile_dirty && inside && center == 1 && s_map[ly][lx] == 2)
+    {
+        map[gy * width + gx] = 2;
+        if (tx == 0 || tx == BW - 1 || ty == 0 || ty == BH - 1)
+        {
+            atomicExch(d_changed, 1);
+        }
     }
 }
 
-////////////////////////////////////////////////////////////////////////////////////
-// 最终输出 255 / 0
-////////////////////////////////////////////////////////////////////////////////////
-__global__ void finalKernel(const int32_t *map, uint8_t *dst, int width, int height)
+__global__ void final_kernel(const uint8_t *__restrict__ map, uint8_t *__restrict__ dst, const int N)
 {
-    int x = blockIdx.x * blockDim.x + threadIdx.x;
-    int y = blockIdx.y * blockDim.y + threadIdx.y;
-    if (x >= width || y >= height)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx >= N)
         return;
-
-    int idx  = y * width + x;
-    dst[idx] = (map[idx] == 2 ? 255 : 0);
+    dst[idx] = (map[idx] == 2) ? 255 : 0;
 }
 
 void cudaCanny(torch::Tensor src, torch::Tensor dst, torch::Tensor kernelx, torch::Tensor kernely, double low_thresh,
                double high_thresh, int apertureSize, bool L2gradient)
 {
+    CHECK_TORCH_TENSOR_DTYPE(src, torch::kUInt8)
+    CHECK_TORCH_TENSOR_DTYPE(dst, torch::kUInt8)
+    CHECK_TORCH_TENSOR_DEVICE(src)
+    CHECK_TORCH_TENSOR_DEVICE(dst)
+
     const int H = src.size(0);
     const int W = src.size(1);
     const int N = H * W;
 
-    auto mag_options     = torch::TensorOptions().dtype(torch::kInt32).device(torch::kCUDA, 0);
-    auto map_options     = torch::TensorOptions().dtype(torch::kInt32).device(torch::kCUDA, 0);
-    auto changed_options = torch::TensorOptions().dtype(torch::kInt32).device(torch::kCUDA, 0);
-    auto dx_options      = torch::TensorOptions().dtype(torch::kUInt16).device(torch::kCUDA, 0);
-    auto dy_options      = torch::TensorOptions().dtype(torch::kUInt16).device(torch::kCUDA, 0);
+    auto opt_i32 = torch::TensorOptions().dtype(torch::kInt32).device(src.device());
+    auto opt_i16 = torch::TensorOptions().dtype(torch::kInt16).device(src.device());
+    auto opt_u8  = torch::TensorOptions().dtype(torch::kUInt8).device(src.device());
 
-    torch::Tensor d_mag  = torch::zeros({N}, mag_options);
-    torch::Tensor d_map  = torch::zeros({N}, map_options);
-    torch::Tensor d_mapB = torch::zeros({N}, map_options);
-
-    torch::Tensor d_changed    = torch::zeros({1}, changed_options);
-    torch::Tensor d_queue      = torch::zeros({N}, changed_options);
-    torch::Tensor d_queue_head = torch::zeros({1}, changed_options);
-    torch::Tensor d_queue_tail = torch::zeros({1}, changed_options);
-
-    torch::Tensor dx = torch::zeros({N}, dx_options);
-    torch::Tensor dy = torch::zeros({N}, dy_options);
+    torch::Tensor d_mag     = torch::empty({N}, opt_i32);
+    torch::Tensor d_map     = torch::empty({N}, opt_u8);
+    torch::Tensor dx        = torch::empty({N}, opt_i16);
+    torch::Tensor dy        = torch::empty({N}, opt_i16);
+    torch::Tensor d_changed = torch::empty({1}, opt_i32);
 
     if (L2gradient)
     {
         low_thresh  = std::min(32767.0, low_thresh);
         high_thresh = std::min(32767.0, high_thresh);
-
         if (low_thresh > 0)
             low_thresh *= low_thresh;
         if (high_thresh > 0)
             high_thresh *= high_thresh;
     }
 
-    int low  = std::floor(low_thresh);
-    int high = std::floor(high_thresh);
+    const int low  = static_cast<int>(std::floor(low_thresh));
+    const int high = static_cast<int>(std::floor(high_thresh));
 
-    {
-        dim3 block(THREADS);
-        dim3 grid(divUp(N, THREADS));
+    dim3 block32x8(32, 8);
+    dim3 grid32x8(divUp(W, 32), divUp(H, 8));
 
-        filter_2D_kernel<uint8_t, int16_t, int8_t, 1>
-            <<<grid, block>>>(reinterpret_cast<uint8_t *>(src.data_ptr()), reinterpret_cast<int16_t *>(dx.data_ptr()),
-                              reinterpret_cast<int8_t *>(kernelx.data_ptr()), apertureSize, apertureSize, H, W, N);
-        filter_2D_kernel<uint8_t, int16_t, int8_t, 1>
-            <<<grid, block>>>(reinterpret_cast<uint8_t *>(src.data_ptr()), reinterpret_cast<int16_t *>(dy.data_ptr()),
-                              reinterpret_cast<int8_t *>(kernely.data_ptr()), apertureSize, apertureSize, H, W, N);
+    sobel_mag_kernel<<<grid32x8, block32x8>>>(
+        src.data_ptr<uint8_t>(), dx.data_ptr<int16_t>(), dy.data_ptr<int16_t>(), d_mag.data_ptr<int32_t>(),
+        kernelx.data_ptr<int8_t>(), kernely.data_ptr<int8_t>(), apertureSize, H, W, L2gradient);
 
-        // filter_h_kernel<uint8_t, int16_t, int8_t, 1>
-        //     <<<grid, block>>>(reinterpret_cast<uint8_t *>(src.data_ptr()), reinterpret_cast<int16_t *>(tmp.data_ptr()),
-        //                       reinterpret_cast<int8_t *>(kernelx.data_ptr()), ksw, H, W, N);
-        // filter_v_kernel<int16_t, int16_t, int8_t, 1>
-        //     <<<grid, block>>>(reinterpret_cast<int16_t *>(tmp.data_ptr()), reinterpret_cast<int16_t *>(dst.data_ptr()),
-        //                       reinterpret_cast<int8_t *>(kernely.data_ptr()), ksh, H, W, N);
-    }
+    nms_threshold_kernel<<<grid32x8, block32x8>>>(
+        dx.data_ptr<int16_t>(), dy.data_ptr<int16_t>(), d_mag.data_ptr<int32_t>(), d_map.data_ptr<uint8_t>(), W, H,
+        low, high);
 
-    dim3 block(16, 16);
-    dim3 grid(divUp(W, block.x), divUp(H, block.y));
+    dim3 block_hyst(32, 16);
+    dim3 grid_hyst(divUp(W, 32), divUp(H, 16));
+    int32_t *d_chg_ptr = d_changed.data_ptr<int32_t>();
 
-    // 1. 幅值
-    magnitudeKernel<<<grid, block>>>(reinterpret_cast<int16_t *>(dx.data_ptr()),
-                                     reinterpret_cast<int16_t *>(dy.data_ptr()),
-                                     reinterpret_cast<int32_t *>(d_mag.data_ptr()), W, H, L2gradient);
-
-    // 2. NMS + threshold
-    nmsThresholdKernel<<<grid, block>>>(reinterpret_cast<int16_t *>(dx.data_ptr()),
-                                        reinterpret_cast<int16_t *>(dy.data_ptr()),
-                                        reinterpret_cast<int32_t *>(d_mag.data_ptr()),
-                                        reinterpret_cast<int32_t *>(d_map.data_ptr()), W, H, low, high, L2gradient);
-
-    // 3. Hysteresis
     int changed = 1;
     while (changed)
     {
-        cudaMemset(reinterpret_cast<int32_t *>(d_changed.data_ptr()), 0, sizeof(int32_t));
-
-        hysteresisKernel<<<grid, block>>>(reinterpret_cast<int32_t *>(d_map.data_ptr()),
-                                          reinterpret_cast<int32_t *>(d_changed.data_ptr()), W, H);
-
-        cudaMemcpy(&changed, reinterpret_cast<int32_t *>(d_changed.data_ptr()), sizeof(int32_t),
-                   cudaMemcpyDeviceToHost);
+        cudaMemset(d_chg_ptr, 0, sizeof(int32_t));
+        hysteresis_shared_kernel<<<grid_hyst, block_hyst>>>(d_map.data_ptr<uint8_t>(), d_chg_ptr, W, H);
+        cudaMemcpy(&changed, d_chg_ptr, sizeof(int32_t), cudaMemcpyDeviceToHost);
     }
 
-    // {
-    //     // 1. 初始化队列
-    //     buildInitialQueue<<<grid, block>>>(reinterpret_cast<int32_t *>(d_map.data_ptr()),
-    //                                        reinterpret_cast<int32_t *>(d_queue.data_ptr()),
-    //                                        reinterpret_cast<int32_t *>(d_queue_tail.data_ptr()), W, H);
-
-    //     // 2. 完整 hysteresis（一次 kernel）
-    //     hysteresisDevice<<<128, 256>>>(reinterpret_cast<int32_t *>(d_map.data_ptr()),
-    //                                    reinterpret_cast<int32_t *>(d_queue.data_ptr()),
-    //                                    reinterpret_cast<int32_t *>(d_queue_head.data_ptr()),
-    //                                    reinterpret_cast<int32_t *>(d_queue_tail.data_ptr()), W, H);
-    // }
-
-    // {
-    //     dim3 block(THREADS);
-    //     dim3 grid(divUp(N, THREADS));
-    //     hysteresisKernelDevice<<<grid, block>>>(reinterpret_cast<int32_t *>(d_map.data_ptr()),
-    //                                             reinterpret_cast<int32_t *>(d_mapB.data_ptr()), W, H);
-    // }
-
-    // 4. Final: map → dst
-    finalKernel<<<grid, block>>>(reinterpret_cast<int32_t *>(d_map.data_ptr()),
-                                 reinterpret_cast<uint8_t *>(dst.data_ptr()), W, H);
+    dim3 block1d(THREADS);
+    dim3 grid1d(divUp(N, THREADS));
+    final_kernel<<<grid1d, block1d>>>(d_map.data_ptr<uint8_t>(), dst.data_ptr<uint8_t>(), N);
 }
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
