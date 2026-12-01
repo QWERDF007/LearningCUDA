@@ -14,13 +14,13 @@
 硬件：
 
 - cpu: Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz
-- gpu: NVIDIA GeForce RTX 4090 D
+- gpu: NVIDIA GeForce RTX 3090
 
 运行：
 
 ```bash
-# 只测试Ada架构 不指定默认编译所有架构 耗时较长: Volta, Ampere, Ada, Hopper, ...
-export TORCH_CUDA_ARCH_LIST=Ada
+# 只测试Ampere架构 不指定默认编译所有架构 耗时较长: Volta, Ampere, Ada, Hopper, ...
+export TORCH_CUDA_ARCH_LIST=Ampere
 python3 sigmoid.py
 ```
 
@@ -29,95 +29,92 @@ python3 sigmoid.py
 ```
 -------------------------------------------------------------------------------------
                                         H=1024, W=1024
-           out_f32: (1e-6), iters: 1000, time: 3.6445ms, avg: 0.0036ms
-         out_f32x4: (1e-6), iters: 1000, time: 3.4218ms, avg: 0.0034ms
-     out_f32_torch: (1e-8), iters: 1000, time: 5.1398ms, avg: 0.0051ms
+           out_f32: passed: 1e-6, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 1.7881393e-07, iters: 1000, time: 10.4995ms, avg: 0.0105ms
+         out_f32x4: passed: 1e-6, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 1.7881393e-07, iters: 1000, time: 9.6505ms, avg: 0.0097ms
+     out_f32_torch: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 11.8299ms, avg: 0.0118ms
 -------------------------------------------------------------------------------------
-           out_f16: (1e-3), iters: 1000, time: 3.8850ms, avg: 0.0039ms
-         out_f16x2: (1e-3), iters: 1000, time: 3.0653ms, avg: 0.0031ms
-    out_f16x8_pack: (1e-3), iters: 1000, time: 2.7938ms, avg: 0.0028ms
+           out_f16: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31%, max_diff: 0.0004883, iters: 1000, time: 5.2385ms, avg: 0.0052ms
+         out_f16x2: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31%, max_diff: 0.0004883, iters: 1000, time: 4.1656ms, avg: 0.0042ms
+    out_f16x8_pack: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31%, max_diff: 0.0004883, iters: 1000, time: 4.3080ms, avg: 0.0043ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=1024, W=2048
-           out_f32: (1e-6), iters: 1000, time: 5.9404ms, avg: 0.0059ms
-         out_f32x4: (1e-6), iters: 1000, time: 5.3263ms, avg: 0.0053ms
-     out_f32_torch: (1e-8), iters: 1000, time: 5.6148ms, avg: 0.0056ms
+           out_f32: passed: 1e-6, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 1.7881393e-07, iters: 1000, time: 22.3458ms, avg: 0.0223ms
+         out_f32x4: passed: 1e-6, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 1.7881393e-07, iters: 1000, time: 22.0892ms, avg: 0.0221ms
+     out_f32_torch: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 22.1660ms, avg: 0.0222ms
 -------------------------------------------------------------------------------------
-           out_f16: (1e-3), iters: 1000, time: 6.3484ms, avg: 0.0063ms
-         out_f16x2: (1e-3), iters: 1000, time: 4.4556ms, avg: 0.0045ms
-    out_f16x8_pack: (1e-3), iters: 1000, time: 3.7682ms, avg: 0.0038ms
+           out_f16: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31.1%, max_diff: 0.0004883, iters: 1000, time: 13.7780ms, avg: 0.0138ms
+         out_f16x2: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31.1%, max_diff: 0.0004883, iters: 1000, time: 11.6045ms, avg: 0.0116ms
+    out_f16x8_pack: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31.1%, max_diff: 0.0004883, iters: 1000, time: 10.3636ms, avg: 0.0104ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=1024, W=4096
-           out_f32: (1e-6), iters: 1000, time: 10.5028ms, avg: 0.0105ms
-         out_f32x4: (1e-6), iters: 1000, time: 9.1159ms, avg: 0.0091ms
-     out_f32_torch: (1e-8), iters: 1000, time: 10.1850ms, avg: 0.0102ms
+           out_f32: passed: 1e-6, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 1.7881393e-07, iters: 1000, time: 42.4979ms, avg: 0.0425ms
+         out_f32x4: passed: 1e-6, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 1.7881393e-07, iters: 1000, time: 41.8842ms, avg: 0.0419ms
+     out_f32_torch: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 42.0961ms, avg: 0.0421ms
 -------------------------------------------------------------------------------------
-           out_f16: (1e-3), iters: 1000, time: 11.2739ms, avg: 0.0113ms
-         out_f16x2: (1e-3), iters: 1000, time: 7.3276ms, avg: 0.0073ms
-    out_f16x8_pack: (1e-3), iters: 1000, time: 5.7259ms, avg: 0.0057ms
+           out_f16: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31%, max_diff: 0.0004883, iters: 1000, time: 25.1212ms, avg: 0.0251ms
+         out_f16x2: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31%, max_diff: 0.0004883, iters: 1000, time: 22.3091ms, avg: 0.0223ms
+    out_f16x8_pack: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31%, max_diff: 0.0004883, iters: 1000, time: 22.5127ms, avg: 0.0225ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=2048, W=1024
-           out_f32: (1e-6), iters: 1000, time: 5.9474ms, avg: 0.0059ms
-         out_f32x4: (1e-6), iters: 1000, time: 5.3122ms, avg: 0.0053ms
-     out_f32_torch: (1e-8), iters: 1000, time: 5.4903ms, avg: 0.0055ms
+           out_f32: passed: 1e-6, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 1.7881393e-07, iters: 1000, time: 22.4299ms, avg: 0.0224ms
+         out_f32x4: passed: 1e-6, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 1.7881393e-07, iters: 1000, time: 22.0373ms, avg: 0.0220ms
+     out_f32_torch: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 22.0797ms, avg: 0.0221ms
 -------------------------------------------------------------------------------------
-           out_f16: (1e-3), iters: 1000, time: 6.3500ms, avg: 0.0064ms
-         out_f16x2: (1e-3), iters: 1000, time: 4.4539ms, avg: 0.0045ms
-    out_f16x8_pack: (1e-3), iters: 1000, time: 3.7551ms, avg: 0.0038ms
+           out_f16: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31%, max_diff: 0.0004883, iters: 1000, time: 13.7537ms, avg: 0.0138ms
+         out_f16x2: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31%, max_diff: 0.0004883, iters: 1000, time: 11.4734ms, avg: 0.0115ms
+    out_f16x8_pack: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31%, max_diff: 0.0004883, iters: 1000, time: 10.3400ms, avg: 0.0103ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=2048, W=2048
-           out_f32: (1e-6), iters: 1000, time: 10.5071ms, avg: 0.0105ms
-         out_f32x4: (1e-6), iters: 1000, time: 9.1193ms, avg: 0.0091ms
-     out_f32_torch: (1e-8), iters: 1000, time: 10.1087ms, avg: 0.0101ms
+           out_f32: passed: 1e-6, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 1.7881393e-07, iters: 1000, time: 42.4204ms, avg: 0.0424ms
+         out_f32x4: passed: 1e-6, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 1.7881393e-07, iters: 1000, time: 42.2626ms, avg: 0.0423ms
+     out_f32_torch: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 41.9052ms, avg: 0.0419ms
 -------------------------------------------------------------------------------------
-           out_f16: (1e-3), iters: 1000, time: 11.2760ms, avg: 0.0113ms
-         out_f16x2: (1e-3), iters: 1000, time: 7.3366ms, avg: 0.0073ms
-    out_f16x8_pack: (1e-3), iters: 1000, time: 5.7302ms, avg: 0.0057ms
+           out_f16: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31.1%, max_diff: 0.0004883, iters: 1000, time: 25.1372ms, avg: 0.0251ms
+         out_f16x2: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31.1%, max_diff: 0.0004883, iters: 1000, time: 22.4326ms, avg: 0.0224ms
+    out_f16x8_pack: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31.1%, max_diff: 0.0004883, iters: 1000, time: 22.4521ms, avg: 0.0225ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=2048, W=4096
-           out_f32: (1e-6), iters: 1000, time: 19.6025ms, avg: 0.0196ms
-         out_f32x4: (1e-6), iters: 1000, time: 17.1592ms, avg: 0.0172ms
-     out_f32_torch: (1e-8), iters: 1000, time: 71.0852ms, avg: 0.0711ms
+           out_f32: passed: 1e-6, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 1.7881393e-07, iters: 1000, time: 81.9075ms, avg: 0.0819ms
+         out_f32x4: passed: 1e-6, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 1.7881393e-07, iters: 1000, time: 81.9147ms, avg: 0.0819ms
+     out_f32_torch: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 81.9027ms, avg: 0.0819ms
 -------------------------------------------------------------------------------------
-           out_f16: (1e-3), iters: 1000, time: 21.1189ms, avg: 0.0211ms
-         out_f16x2: (1e-3), iters: 1000, time: 12.9671ms, avg: 0.0130ms
-    out_f16x8_pack: (1e-3), iters: 1000, time: 9.6264ms, avg: 0.0096ms
+           out_f16: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31%, max_diff: 0.0004883, iters: 1000, time: 48.5697ms, avg: 0.0486ms
+         out_f16x2: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31%, max_diff: 0.0004883, iters: 1000, time: 42.1357ms, avg: 0.0421ms
+    out_f16x8_pack: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31%, max_diff: 0.0004883, iters: 1000, time: 42.5239ms, avg: 0.0425ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=1024
-           out_f32: (1e-6), iters: 1000, time: 10.5042ms, avg: 0.0105ms
-         out_f32x4: (1e-6), iters: 1000, time: 9.1107ms, avg: 0.0091ms
-     out_f32_torch: (1e-8), iters: 1000, time: 10.1101ms, avg: 0.0101ms
+           out_f32: passed: 1e-6, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 1.7881393e-07, iters: 1000, time: 42.3484ms, avg: 0.0423ms
+         out_f32x4: passed: 1e-6, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 1.7881393e-07, iters: 1000, time: 42.1898ms, avg: 0.0422ms
+     out_f32_torch: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 42.1040ms, avg: 0.0421ms
 -------------------------------------------------------------------------------------
-           out_f16: (1e-3), iters: 1000, time: 11.2743ms, avg: 0.0113ms
-         out_f16x2: (1e-3), iters: 1000, time: 7.3342ms, avg: 0.0073ms
-    out_f16x8_pack: (1e-3), iters: 1000, time: 5.7297ms, avg: 0.0057ms
+           out_f16: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31.1%, max_diff: 0.0004883, iters: 1000, time: 25.2707ms, avg: 0.0253ms
+         out_f16x2: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31.1%, max_diff: 0.0004883, iters: 1000, time: 22.3932ms, avg: 0.0224ms
+    out_f16x8_pack: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31.1%, max_diff: 0.0004883, iters: 1000, time: 22.4199ms, avg: 0.0224ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=2048
-           out_f32: (1e-6), iters: 1000, time: 19.6025ms, avg: 0.0196ms
-         out_f32x4: (1e-6), iters: 1000, time: 17.1642ms, avg: 0.0172ms
-     out_f32_torch: (1e-8), iters: 1000, time: 71.4569ms, avg: 0.0715ms
+           out_f32: passed: 1e-6, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 1.7881393e-07, iters: 1000, time: 81.8856ms, avg: 0.0819ms
+         out_f32x4: passed: 1e-6, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 1.7881393e-07, iters: 1000, time: 81.9724ms, avg: 0.0820ms
+     out_f32_torch: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 81.9063ms, avg: 0.0819ms
 -------------------------------------------------------------------------------------
-           out_f16: (1e-3), iters: 1000, time: 21.1186ms, avg: 0.0211ms
-         out_f16x2: (1e-3), iters: 1000, time: 12.9731ms, avg: 0.0130ms
-    out_f16x8_pack: (1e-3), iters: 1000, time: 9.6252ms, avg: 0.0096ms
+           out_f16: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31%, max_diff: 0.0004883, iters: 1000, time: 48.2547ms, avg: 0.0483ms
+         out_f16x2: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31%, max_diff: 0.0004883, iters: 1000, time: 42.0349ms, avg: 0.0420ms
+    out_f16x8_pack: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31%, max_diff: 0.0004883, iters: 1000, time: 42.4867ms, avg: 0.0425ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=4096
-           out_f32: (1e-6), iters: 1000, time: 145.3240ms, avg: 0.1453ms
-         out_f32x4: (1e-6), iters: 1000, time: 145.5724ms, avg: 0.1456ms
-     out_f32_torch: (1e-8), iters: 1000, time: 146.0164ms, avg: 0.1460ms
+           out_f32: passed: 1e-6, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 1.7881393e-07, iters: 1000, time: 161.2256ms, avg: 0.1612ms
+         out_f32x4: passed: 1e-6, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, max_diff: 1.7881393e-07, iters: 1000, time: 161.4645ms, avg: 0.1615ms
+     out_f32_torch: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 161.2070ms, avg: 0.1612ms
 -------------------------------------------------------------------------------------
-           out_f16: (1e-3), iters: 1000, time: 40.8111ms, avg: 0.0408ms
-         out_f16x2: (1e-3), iters: 1000, time: 24.3003ms, avg: 0.0243ms
-    out_f16x8_pack: (1e-3), iters: 1000, time: 17.5056ms, avg: 0.0175ms
+           out_f16: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31.1%, max_diff: 0.0004883, iters: 1000, time: 96.1041ms, avg: 0.0961ms
+         out_f16x2: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31.1%, max_diff: 0.0004883, iters: 1000, time: 81.7151ms, avg: 0.0817ms
+    out_f16x8_pack: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 31.1%, max_diff: 0.0004883, iters: 1000, time: 82.0227ms, avg: 0.0820ms
 -------------------------------------------------------------------------------------
 ```
-
-
-

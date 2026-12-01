@@ -1,21 +1,120 @@
 #include "common.cuh"
 
 /**
- * @brief 中值滤波核函数模板
- * 
- * @tparam T 像素数据类型（如uint8_t, float等）
- * @tparam CT 计算中间值类型（如int, float等，用于避免溢出）
- * @tparam CH 图像通道数（1=灰度图，3=RGB，4=RGBA等）
- * @tparam WS 滤波窗口大小（ks_h * ks_w）
- * @param src 输入图像数据指针
- * @param dst 输出图像数据指针  
- * @param ks_h 滤波核高度
- * @param ks_w 滤波核宽度
- * @param img_h 图像高度
- * @param img_w 图像宽度
- * @param N 总像素数量（img_h * img_w）
+ * @brief 排序网络辅助宏 - 无分支比较交换
  */
-template<typename T, typename CT, int CH, int WS>
+template<typename T>
+__device__ __forceinline__ void SWAP(T &a, T &b)
+{
+    T tmp = min(a, b);
+    b     = max(a, b);
+    a     = tmp;
+}
+
+/**
+ * @brief 固定大小排序网络 - 编译期展开，零分支
+ *        3x3 窗口 (9元素) 排序网络 - 只需找中值(第5个元素)
+ * 
+ * @tparam T 
+ * @param v 
+ * @return __device__ 
+ */
+template<typename T>
+__device__ __forceinline__ T sort_network_9(T *v)
+{
+    // Bose-Nelson 排序网络的前半部分，足以确定中值
+    SWAP(v[0], v[1]); SWAP(v[3], v[4]); SWAP(v[6], v[7]);
+    SWAP(v[1], v[2]); SWAP(v[4], v[5]); SWAP(v[7], v[8]);
+    SWAP(v[0], v[1]); SWAP(v[3], v[4]); SWAP(v[6], v[7]);
+    SWAP(v[0], v[3]); SWAP(v[3], v[6]); SWAP(v[0], v[3]);
+    SWAP(v[1], v[4]); SWAP(v[4], v[7]); SWAP(v[1], v[4]);
+    SWAP(v[2], v[5]); SWAP(v[5], v[8]); SWAP(v[2], v[5]);
+    SWAP(v[1], v[3]); SWAP(v[5], v[7]);
+    SWAP(v[2], v[6]); SWAP(v[4], v[6]); SWAP(v[2], v[4]);
+    SWAP(v[2], v[3]); SWAP(v[5], v[6]);
+    SWAP(v[3], v[4]); SWAP(v[4], v[5]);
+    return v[4];
+}
+
+/**
+ * @brief 5x5 窗口 (25元素) - 使用部分选择排序找中值
+ * 
+ * @tparam T 
+ * @param v 
+ * @return __device__ 
+ */
+template<typename T>
+__device__ __forceinline__ T partial_sort_median_25(T *v)
+{
+// 只需要找到第13小的元素（中值）
+// 使用 min-max 网络逐步缩小候选范围
+#pragma unroll
+    for (int i = 0; i <= 12; ++i)
+    {
+        int min_idx = i;
+        T   min_val = v[i];
+#pragma unroll
+        for (int j = i + 1; j < 25; ++j)
+        {
+            if (v[j] < min_val)
+            {
+                min_val = v[j];
+                min_idx = j;
+            }
+        }
+        T tmp      = v[i];
+        v[i]       = v[min_idx];
+        v[min_idx] = tmp;
+    }
+    return v[12];
+}
+
+/**
+ * @brief 通用部分排序 - 用于较大窗口
+ * 
+ * @tparam T 
+ * @tparam WS 
+ * @param v 
+ * @return __device__ 
+ */
+template<typename T, int WS>
+__device__ __forceinline__ T partial_sort_median(T *v)
+{
+    constexpr int median_idx = WS / 2;
+// 只排序到中值位置
+#pragma unroll
+    for (int i = 0; i <= median_idx; ++i)
+    {
+        int min_idx = i;
+        T   min_val = v[i];
+        for (int j = i + 1; j < WS; ++j)
+        {
+            if (v[j] < min_val)
+            {
+                min_val = v[j];
+                min_idx = j;
+            }
+        }
+        T tmp      = v[i];
+        v[i]       = v[min_idx];
+        v[min_idx] = tmp;
+    }
+    return v[median_idx];
+}
+
+// ============================================================================
+// 优化的中值滤波核函数
+// ============================================================================
+
+/**
+ * @brief 优化的中值滤波核函数模板
+ * 
+ * 优化策略:
+ * 1. 小窗口使用排序网络 (无分支，完全展开)
+ * 2. 大窗口使用部分选择排序 (只排序到中值位置)
+ * 3. 使用 min/max 内置函数实现无分支交换
+ */
+template<typename T, int CH, int WS>
 __global__ void median_blur_kernel(T *src, T *dst, const int ks_h, const int ks_w, const int img_h, const int img_w,
                                    const int N)
 {
@@ -26,24 +125,23 @@ __global__ void median_blur_kernel(T *src, T *dst, const int ks_h, const int ks_
     const int x = idx % img_w;
     const int y = idx / img_w;
 
-    const int half_w     = ks_w / 2;
-    const int half_h     = ks_h / 2;
-    const int median_idx = WS / 2;
+    const int half_w = ks_w / 2;
+    const int half_h = ks_h / 2;
 
     const int base = idx * CH;
 
-// 处理每个通道
 #pragma unroll
     for (int c = 0; c < CH; ++c)
     {
-        // 临时数组存储卷积核窗口内的所有像素值
         T   values[WS];
         int count = 0;
 
-        // 遍历卷积核窗口
+// 收集窗口像素
+#pragma unroll
         for (int ky = -half_h; ky <= half_h; ++ky)
         {
             int yy = border_replicate(y + ky, img_h);
+#pragma unroll
             for (int kx = -half_w; kx <= half_w; ++kx)
             {
                 int xx          = border_replicate(x + kx, img_w);
@@ -51,21 +149,22 @@ __global__ void median_blur_kernel(T *src, T *dst, const int ks_h, const int ks_
             }
         }
 
-        // 冒泡排序找中值（对于小数组效率可接受）
-        for (int i = 0; i < count - 1; ++i)
+        // 根据窗口大小选择最优排序策略
+        T median;
+        if constexpr (WS == 9)
         {
-            for (int j = 0; j < count - 1 - i; ++j)
-            {
-                if (values[j] > values[j + 1])
-                {
-                    T temp        = values[j];
-                    values[j]     = values[j + 1];
-                    values[j + 1] = temp;
-                }
-            }
+            median = sort_network_9(values);
+        }
+        else if constexpr (WS == 25)
+        {
+            median = partial_sort_median_25(values);
+        }
+        else
+        {
+            median = partial_sort_median<T, WS>(values);
         }
 
-        dst[base + c] = values[median_idx];
+        dst[base + c] = median;
     }
 }
 
@@ -205,8 +304,8 @@ void median_filter_gray_hist(torch::Tensor src, torch::Tensor dst, const int ksz
     }
 }
 
-#define TORCH_BINDING_MEDIAN_BLUR_TEMPLATE(tag, th_type, element_type, cal_type, n_pack)                    \
-    torch::Tensor tag##_##element_type##_##cal_type(torch::Tensor src, torch::Tensor dst, const int ksz)    \
+#define TORCH_BINDING_MEDIAN_BLUR_TEMPLATE(tag, th_type, element_type)                                       \
+    torch::Tensor tag##_##element_type(torch::Tensor src, torch::Tensor dst, const int ksz)                 \
     {                                                                                                       \
         CHECK_TORCH_TENSOR_DTYPE(src, (th_type))                                                            \
         CHECK_TORCH_TENSOR_DTYPE(dst, (th_type))                                                            \
@@ -222,31 +321,31 @@ void median_filter_gray_hist(torch::Tensor src, torch::Tensor dst, const int ksz
         {                                                                                                   \
             if (ksz == 3)                                                                                   \
             {                                                                                               \
-                tag##_kernel<element_type, cal_type, 1, 9>                                                  \
+                tag##_kernel<element_type, 1, 9>                                                            \
                     <<<grid, block>>>(reinterpret_cast<element_type *>(src.data_ptr()),                     \
                                       reinterpret_cast<element_type *>(dst.data_ptr()), ksz, ksz, H, W, N); \
             }                                                                                               \
             else if (ksz == 5)                                                                              \
             {                                                                                               \
-                tag##_kernel<element_type, cal_type, 1, 25>                                                 \
+                tag##_kernel<element_type, 1, 25>                                                           \
                     <<<grid, block>>>(reinterpret_cast<element_type *>(src.data_ptr()),                     \
                                       reinterpret_cast<element_type *>(dst.data_ptr()), ksz, ksz, H, W, N); \
             }                                                                                               \
             else if (ksz == 7)                                                                              \
             {                                                                                               \
-                tag##_kernel<element_type, cal_type, 1, 49>                                                 \
+                tag##_kernel<element_type, 1, 49>                                                           \
                     <<<grid, block>>>(reinterpret_cast<element_type *>(src.data_ptr()),                     \
                                       reinterpret_cast<element_type *>(dst.data_ptr()), ksz, ksz, H, W, N); \
             }                                                                                               \
             else if (ksz == 9)                                                                              \
             {                                                                                               \
-                tag##_kernel<element_type, cal_type, 1, 81>                                                 \
+                tag##_kernel<element_type, 1, 81>                                                           \
                     <<<grid, block>>>(reinterpret_cast<element_type *>(src.data_ptr()),                     \
                                       reinterpret_cast<element_type *>(dst.data_ptr()), ksz, ksz, H, W, N); \
             }                                                                                               \
             else if (ksz == 15)                                                                             \
             {                                                                                               \
-                tag##_kernel<element_type, cal_type, 1, 225>                                                \
+                tag##_kernel<element_type, 1, 225>                                                          \
                     <<<grid, block>>>(reinterpret_cast<element_type *>(src.data_ptr()),                     \
                                       reinterpret_cast<element_type *>(dst.data_ptr()), ksz, ksz, H, W, N); \
             }                                                                                               \
@@ -255,31 +354,31 @@ void median_filter_gray_hist(torch::Tensor src, torch::Tensor dst, const int ksz
         {                                                                                                   \
             if (ksz == 3)                                                                                   \
             {                                                                                               \
-                tag##_kernel<element_type, cal_type, 3, 9>                                                  \
+                tag##_kernel<element_type, 3, 9>                                                            \
                     <<<grid, block>>>(reinterpret_cast<element_type *>(src.data_ptr()),                     \
                                       reinterpret_cast<element_type *>(dst.data_ptr()), ksz, ksz, H, W, N); \
             }                                                                                               \
             else if (ksz == 5)                                                                              \
             {                                                                                               \
-                tag##_kernel<element_type, cal_type, 3, 25>                                                 \
+                tag##_kernel<element_type, 3, 25>                                                           \
                     <<<grid, block>>>(reinterpret_cast<element_type *>(src.data_ptr()),                     \
                                       reinterpret_cast<element_type *>(dst.data_ptr()), ksz, ksz, H, W, N); \
             }                                                                                               \
             else if (ksz == 7)                                                                              \
             {                                                                                               \
-                tag##_kernel<element_type, cal_type, 3, 49>                                                 \
+                tag##_kernel<element_type, 3, 49>                                                           \
                     <<<grid, block>>>(reinterpret_cast<element_type *>(src.data_ptr()),                     \
                                       reinterpret_cast<element_type *>(dst.data_ptr()), ksz, ksz, H, W, N); \
             }                                                                                               \
             else if (ksz == 9)                                                                              \
             {                                                                                               \
-                tag##_kernel<element_type, cal_type, 3, 81>                                                 \
+                tag##_kernel<element_type, 3, 81>                                                           \
                     <<<grid, block>>>(reinterpret_cast<element_type *>(src.data_ptr()),                     \
                                       reinterpret_cast<element_type *>(dst.data_ptr()), ksz, ksz, H, W, N); \
             }                                                                                               \
             else if (ksz == 15)                                                                             \
             {                                                                                               \
-                tag##_kernel<element_type, cal_type, 3, 225>                                                \
+                tag##_kernel<element_type, 3, 225>                                                          \
                     <<<grid, block>>>(reinterpret_cast<element_type *>(src.data_ptr()),                     \
                                       reinterpret_cast<element_type *>(dst.data_ptr()), ksz, ksz, H, W, N); \
             }                                                                                               \
@@ -288,12 +387,12 @@ void median_filter_gray_hist(torch::Tensor src, torch::Tensor dst, const int ksz
         return dst;                                                                                         \
     }
 
-TORCH_BINDING_MEDIAN_BLUR_TEMPLATE(median_blur, torch::kFloat32, float, float, 1)
-TORCH_BINDING_MEDIAN_BLUR_TEMPLATE(median_blur, torch::kUInt8, uint8_t, uint8_t, 1)
+TORCH_BINDING_MEDIAN_BLUR_TEMPLATE(median_blur, torch::kFloat32, float)
+TORCH_BINDING_MEDIAN_BLUR_TEMPLATE(median_blur, torch::kUInt8, uint8_t)
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)
 {
-    TORCH_BINDING_COMMON_EXTENSION(median_blur_float_float)
-    TORCH_BINDING_COMMON_EXTENSION(median_blur_uint8_t_uint8_t)
+    TORCH_BINDING_COMMON_EXTENSION(median_blur_float)
+    TORCH_BINDING_COMMON_EXTENSION(median_blur_uint8_t)
     TORCH_BINDING_COMMON_EXTENSION(median_filter_gray_hist)
 }

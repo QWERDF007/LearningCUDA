@@ -11,13 +11,13 @@
 硬件：
 
 - cpu: Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz
-- gpu: NVIDIA GeForce RTX 4090 D
+- gpu: NVIDIA GeForce RTX 3090
 
 运行：
 
 ```bash
-# 只测试Ada架构 不指定默认编译所有架构 耗时较长: Volta, Ampere, Ada, Hopper, ...
-export TORCH_CUDA_ARCH_LIST=Ada
+# 只测试Ampere架构 不指定默认编译所有架构 耗时较长: Volta, Ampere, Ada, Hopper, ...
+export TORCH_CUDA_ARCH_LIST=Ampere
 python3 equalize_hist.py
 ```
 
@@ -26,50 +26,47 @@ python3 equalize_hist.py
 ```
 -------------------------------------------------------------------------------------
                                         H=1024, W=1024, ch=1
-            equalize_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 20.2129ms, avg: 0.0202ms
-        equalize_hist_opt: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 17.8411ms, avg: 0.0178ms
+            equalize_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 24.2302ms, avg: 0.0242ms
+        equalize_hist_opt: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 21.0075ms, avg: 0.0210ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=1024, W=2048, ch=1
-            equalize_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 29.9568ms, avg: 0.0300ms
-        equalize_hist_opt: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 27.5819ms, avg: 0.0276ms
+            equalize_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 36.2391ms, avg: 0.0362ms
+        equalize_hist_opt: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 33.0598ms, avg: 0.0331ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=1024, W=4096, ch=1
-            equalize_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 49.6969ms, avg: 0.0497ms
-        equalize_hist_opt: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 47.3301ms, avg: 0.0473ms
+            equalize_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 64.3897ms, avg: 0.0644ms
+        equalize_hist_opt: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 61.1310ms, avg: 0.0611ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=2048, W=1024, ch=1
-            equalize_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 29.9556ms, avg: 0.0300ms
-        equalize_hist_opt: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 27.5848ms, avg: 0.0276ms
+            equalize_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 36.2308ms, avg: 0.0362ms
+        equalize_hist_opt: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 33.0622ms, avg: 0.0331ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=2048, W=2048, ch=1
-            equalize_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 49.6962ms, avg: 0.0497ms
-        equalize_hist_opt: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 47.3301ms, avg: 0.0473ms
+            equalize_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 64.4033ms, avg: 0.0644ms
+        equalize_hist_opt: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 61.1465ms, avg: 0.0611ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=2048, W=4096, ch=1
-            equalize_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 89.1526ms, avg: 0.0892ms
-        equalize_hist_opt: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 86.7593ms, avg: 0.0868ms
+            equalize_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 117.2631ms, avg: 0.1173ms
+        equalize_hist_opt: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 113.9605ms, avg: 0.1140ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=1024, ch=1
-            equalize_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 49.6981ms, avg: 0.0497ms
-        equalize_hist_opt: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 47.3313ms, avg: 0.0473ms
+            equalize_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 64.4598ms, avg: 0.0645ms
+        equalize_hist_opt: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 61.0874ms, avg: 0.0611ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=2048, ch=1
-            equalize_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 89.1173ms, avg: 0.0891ms
-        equalize_hist_opt: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 86.7541ms, avg: 0.0868ms
+            equalize_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 117.1408ms, avg: 0.1171ms
+        equalize_hist_opt: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 113.8966ms, avg: 0.1139ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=4096, ch=1
-            equalize_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 167.9955ms, avg: 0.1680ms
-        equalize_hist_opt: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 165.6256ms, avg: 0.1656ms
+            equalize_hist: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 225.3625ms, avg: 0.2254ms
+        equalize_hist_opt: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 222.3511ms, avg: 0.2224ms
 -------------------------------------------------------------------------------------
 ```
-
-
-

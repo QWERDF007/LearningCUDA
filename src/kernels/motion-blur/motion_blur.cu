@@ -59,20 +59,20 @@ void motion_blur(torch::Tensor src, torch::Tensor dst, torch::Tensor kernel, con
 {
     CHECK_TORCH_TENSOR_DTYPE(src, (torch::kUInt8))
     CHECK_TORCH_TENSOR_DTYPE(dst, (torch::kUInt8))
+    CHECK_TORCH_TENSOR_DTYPE(kernel, (torch::kFloat32))
     CHECK_TORCH_TENSOR_DEVICE(src)
     CHECK_TORCH_TENSOR_DEVICE(dst)
     CHECK_TORCH_TENSOR_DEVICE(kernel)
-    const int H  = src.size(0);
-    const int W  = src.size(1);
-    const int CH = src.dim() == 2 ? 1 : src.size(2);
-    const int N  = H * W;
+    const int H = src.size(0);
+    const int W = src.size(1);
+    const int N = H * W;
 
     dim3 block(THREADS);
     dim3 grid(divUp(N, THREADS));
 
-    conv2d_kernel<<<grid, block>>>(reinterpret_cast<uint8_t *>(src.data_ptr()),
-                                   reinterpret_cast<uint8_t *>(src.data_ptr()),
-                                   reinterpret_cast<float *>(src.data_ptr()), KH, KW, H, W, N);
+    conv2d_kernel<<<grid, block>>>(reinterpret_cast<const uint8_t *>(src.data_ptr()),
+                                   reinterpret_cast<uint8_t *>(dst.data_ptr()),
+                                   reinterpret_cast<const float *>(kernel.data_ptr()), KH, KW, H, W, N);
 }
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m)

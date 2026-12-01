@@ -1,25 +1,28 @@
-# Histogram
+# Reduce
 
 ## 介绍
 
 包含以下内容：
+
 - [x] reduce_sum_atomic (原子加版本)
 - [x] reduce_sum_shared (共享内存版本)
 - [x] reduce_sum_shared_atomic (共享内存原子加版本)
 - [x] reduce_sum_shared_atomic2 (每个thread处理多个数据版本)
+- [x] reduce_syncwarp (warp级归约优化版本)
+- [x] reduce_syncwarp2 (每个thread处理多个数据 + warp级归约优化版本)
 
 ## 测试
 
 硬件：
 
 - cpu: Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz
-- gpu: NVIDIA GeForce RTX 4090 D
+- gpu: NVIDIA GeForce RTX 3090
 
 运行：
 
 ```bash
-# 只测试Ada架构 不指定默认编译所有架构 耗时较长: Volta, Ampere, Ada, Hopper, ...
-export TORCH_CUDA_ARCH_LIST=Ada
+# 只测试Ampere架构 不指定默认编译所有架构 耗时较长: Volta, Ampere, Ada, Hopper, ...
+export TORCH_CUDA_ARCH_LIST=Ampere
 python3 reduce.py
 ```
 
@@ -28,36 +31,48 @@ python3 reduce.py
 ```
 -------------------------------------------------------------------------------------
                                         H=1024, W=4096
-             out_reduce_sum_atomic_float: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00427246, iters: 1000, time: 49.8905ms, avg: 0.0499ms
-            out_reduce_sum_atomic_double: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00080284, iters: 1000, time: 60.6604ms, avg: 0.0607ms
-             out_reduce_sum_shared_float: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00061035, iters: 1000, time: 31.7438ms, avg: 0.0317ms
-            out_reduce_sum_shared_double: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00080284, iters: 1000, time: 77.5728ms, avg: 0.0776ms
-      out_reduce_sum_shared_atomic_float: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00183105, iters: 1000, time: 29.3171ms, avg: 0.0293ms
-     out_reduce_sum_shared_atomic_double: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00079049, iters: 1000, time: 77.4844ms, avg: 0.0775ms
-     out_reduce_sum_shared_atomic2_float: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00268555, iters: 1000, time: 9.4035ms, avg: 0.0094ms
-    out_reduce_sum_shared_atomic2_double: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00085603, iters: 1000, time: 27.2365ms, avg: 0.0272ms
+             out_reduce_sum_atomic_float: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00942993, iters: 1000, time: 73.4394ms, avg: 0.0734ms
+            out_reduce_sum_atomic_double: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00073162, iters: 1000, time: 74.4843ms, avg: 0.0745ms
+             out_reduce_sum_shared_float: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00073242, iters: 1000, time: 56.8154ms, avg: 0.0568ms
+            out_reduce_sum_shared_double: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00073162, iters: 1000, time: 140.9018ms, avg: 0.1409ms
+      out_reduce_sum_shared_atomic_float: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00079346, iters: 1000, time: 53.7243ms, avg: 0.0537ms
+     out_reduce_sum_shared_atomic_double: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00066843, iters: 1000, time: 142.7009ms, avg: 0.1427ms
+     out_reduce_sum_shared_atomic2_float: passed: 1e-4, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 3.0517578e-05, iters: 1000, time: 25.9657ms, avg: 0.0260ms
+    out_reduce_sum_shared_atomic2_double: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00075122, iters: 1000, time: 49.2570ms, avg: 0.0493ms
+               out_reduce_syncwarp_float: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00253296, iters: 1000, time: 50.7548ms, avg: 0.0508ms
+              out_reduce_syncwarp_double: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00066843, iters: 1000, time: 141.3941ms, avg: 0.1414ms
+              out_reduce_syncwarp2_float: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00039673, iters: 1000, time: 25.3072ms, avg: 0.0253ms
+             out_reduce_syncwarp2_double: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00075122, iters: 1000, time: 48.9278ms, avg: 0.0489ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=4096
-             out_reduce_sum_atomic_float: passed: 1e-1, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.03320312, iters: 1000, time: 61.7175ms, avg: 0.0617ms
-            out_reduce_sum_atomic_double: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00116559, iters: 1000, time: 136.1647ms, avg: 0.1362ms
-             out_reduce_sum_shared_float: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00097656, iters: 1000, time: 111.0144ms, avg: 0.1110ms
-            out_reduce_sum_shared_double: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00116559, iters: 1000, time: 291.7795ms, avg: 0.2918ms
-      out_reduce_sum_shared_atomic_float: passed: 1e-1, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.02636719, iters: 1000, time: 108.0854ms, avg: 0.1081ms
-     out_reduce_sum_shared_atomic_double: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00101842, iters: 1000, time: 300.1623ms, avg: 0.3002ms
-     out_reduce_sum_shared_atomic2_float: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.01171875, iters: 1000, time: 20.5810ms, avg: 0.0206ms
-    out_reduce_sum_shared_atomic2_double: passed: 1e-3, 1e-1: 0%, 1e-3: 0%, 1e-6: 100%, max_diff: 0.00106611, iters: 1000, time: 74.3606ms, avg: 0.0744ms
+             out_reduce_sum_atomic_float: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00512695, iters: 1000, time: 129.1702ms, avg: 0.1292ms
+            out_reduce_sum_atomic_double: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00528352, iters: 1000, time: 180.0632ms, avg: 0.1801ms
+             out_reduce_sum_shared_float: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00512695, iters: 1000, time: 206.3928ms, avg: 0.2064ms
+            out_reduce_sum_shared_double: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00528352, iters: 1000, time: 539.4433ms, avg: 0.5394ms
+      out_reduce_sum_shared_atomic_float: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00952148, iters: 1000, time: 202.3113ms, avg: 0.2023ms
+     out_reduce_sum_shared_atomic_double: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00508776, iters: 1000, time: 557.3330ms, avg: 0.5573ms
+     out_reduce_sum_shared_atomic2_float: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00537109, iters: 1000, time: 86.7643ms, avg: 0.0868ms
+    out_reduce_sum_shared_atomic2_double: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00534468, iters: 1000, time: 138.8717ms, avg: 0.1389ms
+               out_reduce_syncwarp_float: passed: 1e-1, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.01708984, iters: 1000, time: 190.8915ms, avg: 0.1909ms
+              out_reduce_syncwarp_double: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00508776, iters: 1000, time: 555.9406ms, avg: 0.5559ms
+              out_reduce_syncwarp2_float: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00610352, iters: 1000, time: 86.2041ms, avg: 0.0862ms
+             out_reduce_syncwarp2_double: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00534468, iters: 1000, time: 139.5547ms, avg: 0.1396ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=40961, W=4096
-             out_reduce_sum_atomic_float: passed: 1e-1, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.02612305, iters: 1000, time: 749.4347ms, avg: 0.7494ms
-            out_reduce_sum_atomic_double: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.01130304, iters: 1000, time: 1133.4615ms, avg: 1.1335ms
-             out_reduce_sum_shared_float: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00787354, iters: 1000, time: 1105.6111ms, avg: 1.1056ms
-            out_reduce_sum_shared_double: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.01130304, iters: 1000, time: 2864.5215ms, avg: 2.8645ms
-      out_reduce_sum_shared_atomic_float: passed: 1e-1, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.04125977, iters: 1000, time: 1093.2441ms, avg: 1.0932ms
-     out_reduce_sum_shared_atomic_double: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.01165947, iters: 1000, time: 2975.8921ms, avg: 2.9759ms
-     out_reduce_sum_shared_atomic2_float: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00816345, iters: 1000, time: 706.5763ms, avg: 0.7066ms
-    out_reduce_sum_shared_atomic2_double: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.01192699, iters: 1000, time: 718.2019ms, avg: 0.7182ms
+             out_reduce_sum_atomic_float: passed: 1e-1, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.0546875, iters: 1000, time: 806.1395ms, avg: 0.8061ms
+            out_reduce_sum_atomic_double: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00332454, iters: 1000, time: 1523.1695ms, avg: 1.5232ms
+             out_reduce_sum_shared_float: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00537109, iters: 1000, time: 2028.8725ms, avg: 2.0289ms
+            out_reduce_sum_shared_double: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00332454, iters: 1000, time: 5356.0693ms, avg: 5.3561ms
+      out_reduce_sum_shared_atomic_float: passed: 1e-1, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.01904297, iters: 1000, time: 2009.8522ms, avg: 2.0099ms
+     out_reduce_sum_shared_atomic_double: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00360062, iters: 1000, time: 5566.9446ms, avg: 5.5669ms
+     out_reduce_sum_shared_atomic2_float: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00830078, iters: 1000, time: 816.5033ms, avg: 0.8165ms
+    out_reduce_sum_shared_atomic2_double: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.0032429, iters: 1000, time: 1219.9702ms, avg: 1.2200ms
+               out_reduce_syncwarp_float: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.01367188, iters: 1000, time: 1897.3336ms, avg: 1.8973ms
+              out_reduce_syncwarp_double: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.00360062, iters: 1000, time: 5559.4561ms, avg: 5.5595ms
+              out_reduce_syncwarp2_float: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.0078125, iters: 1000, time: 816.0615ms, avg: 0.8161ms
+             out_reduce_syncwarp2_double: passed: 1e-2, 1e-1: 0%, 1e-3: 100%, 1e-6: 100%, max_diff: 0.0032429, iters: 1000, time: 1220.5303ms, avg: 1.2205ms
 -------------------------------------------------------------------------------------
 ```
 

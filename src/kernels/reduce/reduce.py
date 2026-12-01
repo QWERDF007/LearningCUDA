@@ -117,4 +117,8 @@ if __name__ == "__main__":
         run_benchmark(lib.reduce_sum_shared_atomic_float_double, a, "reduce_sum_shared_atomic_double")
         run_benchmark(lib.reduce_sum_shared_atomic2_float_float, a, "reduce_sum_shared_atomic2_float")
         run_benchmark(lib.reduce_sum_shared_atomic2_float_double, a, "reduce_sum_shared_atomic2_double")
+        run_benchmark(lib.reduce_syncwarp_float_float, a, "reduce_syncwarp_float")
+        run_benchmark(lib.reduce_syncwarp_float_double, a, "reduce_syncwarp_double")
+        run_benchmark(lib.reduce_syncwarp2_float_float, a, "reduce_syncwarp2_float")
+        run_benchmark(lib.reduce_syncwarp2_float_double, a, "reduce_syncwarp2_double")
         print("-" * 85)

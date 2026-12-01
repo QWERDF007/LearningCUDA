@@ -119,13 +119,13 @@ for H, W, ksz in Sizes:
         a_np = a.cpu().numpy()
         out = torch.zeros((H, W), dtype=torch.float32).cuda().contiguous()
 
-        run_benchmark(lib.median_blur_float_float, a, ksz, "f32_median_blur_float", out)
+        run_benchmark(lib.median_blur_float, a, ksz, "f32_median_blur_float", out)
 
     a = torch.randint(0, 256, (H, W), dtype=torch.uint8).cuda().contiguous()
     a_np = a.cpu().numpy()
     out = torch.zeros((H, W), dtype=torch.uint8).cuda().contiguous()
 
-    run_benchmark(lib.median_blur_uint8_t_uint8_t, a, ksz, "u8_median_blur_u8", out)
+    run_benchmark(lib.median_blur_uint8_t, a, ksz, "u8_median_blur_u8", out)
     run_benchmark(lib.median_filter_gray_hist, a, ksz, "u8_median_blur_hist", out)
 
     print(" " * 40 + f"H={H}, W={W}, ksz={ksz}, ch=3")
@@ -136,10 +136,10 @@ for H, W, ksz in Sizes:
         a_np = a.cpu().numpy()
         out = torch.zeros((H, W, 3), dtype=torch.float32).cuda().contiguous()
 
-        run_benchmark(lib.median_blur_float_float, a, ksz, "f32_median_blur_float", out)
+        run_benchmark(lib.median_blur_float, a, ksz, "f32_median_blur_float", out)
 
     a = torch.randint(0, 256, (H, W, 3), dtype=torch.uint8).cuda().contiguous()
     a_np = a.cpu().numpy()
     out = torch.zeros((H, W, 3), dtype=torch.uint8).cuda().contiguous()
 
-    run_benchmark(lib.median_blur_uint8_t_uint8_t, a, ksz, "u8_median_blur_u8", out)
+    run_benchmark(lib.median_blur_uint8_t, a, ksz, "u8_median_blur_u8", out)

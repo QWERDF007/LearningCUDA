@@ -16,256 +16,257 @@
 硬件：
 
 - cpu: Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz
-- gpu: NVIDIA GeForce RTX 4090 D
+- gpu: NVIDIA GeForce RTX 3090
 
 运行：
 
 ```bash
-# 只测试Ada架构 不指定默认编译所有架构 耗时较长: Volta, Ampere, Ada, Hopper, ...
-export TORCH_CUDA_ARCH_LIST=Ada
+# 只测试Ampere架构 不指定默认编译所有架构 耗时较长: Volta, Ampere, Ada, Hopper, ...
+export TORCH_CUDA_ARCH_LIST=Ampere
 python3 elementwise_sub.py
 ```
 
 输出：
+
 ```
 -------------------------------------------------------------------------------------
                                         H=1024, W=1024
-             torch_sub_u8: passed: 1e3, 1e-1: 49.7%, 1e-3: 49.7%, 1e-6: 49.7%, max_diff: 128.0, iters: 1000, time: 3.9382ms, avg: 0.0039ms
-                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 3.8688ms, avg: 0.0039ms
-                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 4.7746ms, avg: 0.0048ms
-             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 3.6814ms, avg: 0.0037ms
-            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 3.7158ms, avg: 0.0037ms
-          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 2.9027ms, avg: 0.0029ms
-         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 2.5597ms, avg: 0.0026ms
+             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 3.7076ms, avg: 0.0037ms
+                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 4.5850ms, avg: 0.0046ms
+                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 6.5608ms, avg: 0.0066ms
+             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 4.1540ms, avg: 0.0042ms
+            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 4.1642ms, avg: 0.0042ms
+          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 3.7441ms, avg: 0.0037ms
+         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 3.0859ms, avg: 0.0031ms
 -------------------------------------------------------------------------------------
-            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 4.3080ms, avg: 0.0043ms
-                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 4.2131ms, avg: 0.0042ms
-           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 4.0729ms, avg: 0.0041ms
-        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 4.4825ms, avg: 0.0045ms
+            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 15.8162ms, avg: 0.0158ms
+                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 16.1393ms, avg: 0.0161ms
+           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 15.9185ms, avg: 0.0159ms
+        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 16.3333ms, avg: 0.0163ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=1024, W=2048
-             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 3.8769ms, avg: 0.0039ms
-                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 5.9927ms, avg: 0.0060ms
-                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 7.9994ms, avg: 0.0080ms
-             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 5.6987ms, avg: 0.0057ms
-            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 5.8203ms, avg: 0.0058ms
-          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 4.0333ms, avg: 0.0040ms
-         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 3.7971ms, avg: 0.0038ms
+             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 4.3793ms, avg: 0.0044ms
+                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 8.4460ms, avg: 0.0084ms
+                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 12.7027ms, avg: 0.0127ms
+             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 6.8238ms, avg: 0.0068ms
+            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 6.8803ms, avg: 0.0069ms
+          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 6.0267ms, avg: 0.0060ms
+         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 5.1978ms, avg: 0.0052ms
 -------------------------------------------------------------------------------------
-            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 6.6757ms, avg: 0.0067ms
-                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 6.6187ms, avg: 0.0066ms
-           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 6.4461ms, avg: 0.0064ms
-        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 6.6936ms, avg: 0.0067ms
+            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 31.6980ms, avg: 0.0317ms
+                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 32.6011ms, avg: 0.0326ms
+           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 31.6122ms, avg: 0.0316ms
+        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 31.8074ms, avg: 0.0318ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=1024, W=4096
-             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 5.7502ms, avg: 0.0058ms
-                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 10.1306ms, avg: 0.0101ms
-                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 14.2612ms, avg: 0.0143ms
-             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 9.8374ms, avg: 0.0098ms
-            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 9.9647ms, avg: 0.0100ms
-          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 6.3269ms, avg: 0.0063ms
-         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 5.3113ms, avg: 0.0053ms
+             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 16.1691ms, avg: 0.0162ms
+                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 22.6803ms, avg: 0.0227ms
+                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 35.6827ms, avg: 0.0357ms
+             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 16.4683ms, avg: 0.0165ms
+            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 17.0105ms, avg: 0.0170ms
+          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 17.9071ms, avg: 0.0179ms
+         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 16.4053ms, avg: 0.0164ms
 -------------------------------------------------------------------------------------
-            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 11.4923ms, avg: 0.0115ms
-                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 11.5132ms, avg: 0.0115ms
-           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 11.2867ms, avg: 0.0113ms
-        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 11.5464ms, avg: 0.0115ms
+            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 61.1079ms, avg: 0.0611ms
+                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 62.5393ms, avg: 0.0625ms
+           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 61.5041ms, avg: 0.0615ms
+        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 61.9974ms, avg: 0.0620ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=1024, W=8192
-             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 9.8619ms, avg: 0.0099ms
-                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 18.3792ms, avg: 0.0184ms
-                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 26.9237ms, avg: 0.0269ms
-             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 18.0836ms, avg: 0.0181ms
-            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 18.2319ms, avg: 0.0182ms
-          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 10.9346ms, avg: 0.0109ms
-         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 8.1799ms, avg: 0.0082ms
+             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 32.9800ms, avg: 0.0330ms
+                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 42.2578ms, avg: 0.0423ms
+                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 68.8262ms, avg: 0.0688ms
+             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 32.7759ms, avg: 0.0328ms
+            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 31.4860ms, avg: 0.0315ms
+          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 32.8381ms, avg: 0.0328ms
+         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 31.8840ms, avg: 0.0319ms
 -------------------------------------------------------------------------------------
-            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 108.0005ms, avg: 0.1080ms
-                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 101.0511ms, avg: 0.1011ms
-           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 104.3441ms, avg: 0.1043ms
-        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 106.2324ms, avg: 0.1062ms
+            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 120.8200ms, avg: 0.1208ms
+                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 121.2609ms, avg: 0.1213ms
+           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 120.9927ms, avg: 0.1210ms
+        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 121.4900ms, avg: 0.1215ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=2048, W=1024
-             torch_sub_u8: passed: 1e3, 1e-1: 49.9%, 1e-3: 49.9%, 1e-6: 49.9%, max_diff: 128.0, iters: 1000, time: 3.7117ms, avg: 0.0037ms
-                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 5.7063ms, avg: 0.0057ms
-                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 7.5850ms, avg: 0.0076ms
-             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 5.4140ms, avg: 0.0054ms
-            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 5.5461ms, avg: 0.0055ms
-          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 3.8295ms, avg: 0.0038ms
-         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 3.7141ms, avg: 0.0037ms
+             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 4.9839ms, avg: 0.0050ms
+                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 10.4256ms, avg: 0.0104ms
+                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 16.3593ms, avg: 0.0164ms
+             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 6.9189ms, avg: 0.0069ms
+            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 7.1437ms, avg: 0.0071ms
+          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 6.9945ms, avg: 0.0070ms
+         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 5.2009ms, avg: 0.0052ms
 -------------------------------------------------------------------------------------
-            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 6.3424ms, avg: 0.0063ms
-                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 6.2931ms, avg: 0.0063ms
-           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 6.1195ms, avg: 0.0061ms
-        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 6.3808ms, avg: 0.0064ms
+            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 31.5232ms, avg: 0.0315ms
+                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 32.8567ms, avg: 0.0329ms
+           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 31.6408ms, avg: 0.0316ms
+        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 31.6894ms, avg: 0.0317ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=2048, W=2048
-             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 5.4431ms, avg: 0.0054ms
-                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 9.6383ms, avg: 0.0096ms
-                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 13.5880ms, avg: 0.0136ms
-             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 9.3348ms, avg: 0.0093ms
-            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 9.9785ms, avg: 0.0100ms
-          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 6.3362ms, avg: 0.0063ms
-         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 5.1992ms, avg: 0.0052ms
+             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 16.0842ms, avg: 0.0161ms
+                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 21.7211ms, avg: 0.0217ms
+                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 34.9052ms, avg: 0.0349ms
+             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 16.3212ms, avg: 0.0163ms
+            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 16.9034ms, avg: 0.0169ms
+          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 17.3900ms, avg: 0.0174ms
+         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 16.5365ms, avg: 0.0165ms
 -------------------------------------------------------------------------------------
-            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 11.4834ms, avg: 0.0115ms
-                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 11.5139ms, avg: 0.0115ms
-           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 11.2832ms, avg: 0.0113ms
-        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 11.5159ms, avg: 0.0115ms
+            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 61.4064ms, avg: 0.0614ms
+                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 62.4163ms, avg: 0.0624ms
+           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 61.7416ms, avg: 0.0617ms
+        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 61.9035ms, avg: 0.0619ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=2048, W=4096
-             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 9.8605ms, avg: 0.0099ms
-                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 18.3773ms, avg: 0.0184ms
-                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 26.9299ms, avg: 0.0269ms
-             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 18.0852ms, avg: 0.0181ms
-            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 18.2314ms, avg: 0.0182ms
-          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 10.9525ms, avg: 0.0110ms
-         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 8.1806ms, avg: 0.0082ms
+             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 33.0689ms, avg: 0.0331ms
+                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 42.2139ms, avg: 0.0422ms
+                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 67.0202ms, avg: 0.0670ms
+             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 32.5296ms, avg: 0.0325ms
+            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 31.2846ms, avg: 0.0313ms
+          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 32.4998ms, avg: 0.0325ms
+         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 31.7731ms, avg: 0.0318ms
 -------------------------------------------------------------------------------------
-            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 105.8123ms, avg: 0.1058ms
-                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 105.5770ms, avg: 0.1056ms
-           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 105.3030ms, avg: 0.1053ms
-        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 106.0112ms, avg: 0.1060ms
+            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 120.5142ms, avg: 0.1205ms
+                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 121.5971ms, avg: 0.1216ms
+           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 121.1188ms, avg: 0.1211ms
+        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 121.1872ms, avg: 0.1212ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=2048, W=8192
-             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 17.2253ms, avg: 0.0172ms
-                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 34.8835ms, avg: 0.0349ms
-                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 52.2749ms, avg: 0.0523ms
-             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 34.7044ms, avg: 0.0347ms
-            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 34.7476ms, avg: 0.0347ms
-          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 20.2487ms, avg: 0.0202ms
-         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 13.9043ms, avg: 0.0139ms
+             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 62.2346ms, avg: 0.0622ms
+                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 83.0176ms, avg: 0.0830ms
+                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 135.8800ms, avg: 0.1359ms
+             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 62.2320ms, avg: 0.0622ms
+            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 60.5683ms, avg: 0.0606ms
+          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 63.3032ms, avg: 0.0633ms
+         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 61.9099ms, avg: 0.0619ms
 -------------------------------------------------------------------------------------
-            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 216.5537ms, avg: 0.2166ms
-                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 215.7469ms, avg: 0.2157ms
-           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 216.3761ms, avg: 0.2164ms
-        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 216.3591ms, avg: 0.2164ms
+            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 238.5628ms, avg: 0.2386ms
+                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 238.9925ms, avg: 0.2390ms
+           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 239.0196ms, avg: 0.2390ms
+        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 239.7511ms, avg: 0.2398ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=1024
-             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 5.4634ms, avg: 0.0055ms
-                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 9.6784ms, avg: 0.0097ms
-                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 13.6068ms, avg: 0.0136ms
-             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 9.3839ms, avg: 0.0094ms
-            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 9.5270ms, avg: 0.0095ms
-          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 6.0465ms, avg: 0.0060ms
-         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 5.0638ms, avg: 0.0051ms
+             torch_sub_u8: passed: 1e3, 1e-1: 49.9%, 1e-3: 49.9%, 1e-6: 49.9%, max_diff: 128.0, iters: 1000, time: 16.0847ms, avg: 0.0161ms
+                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 21.9419ms, avg: 0.0219ms
+                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 34.8818ms, avg: 0.0349ms
+             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 16.4866ms, avg: 0.0165ms
+            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 16.9241ms, avg: 0.0169ms
+          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 17.4320ms, avg: 0.0174ms
+         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 16.4742ms, avg: 0.0165ms
 -------------------------------------------------------------------------------------
-            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 10.9460ms, avg: 0.0109ms
-                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 10.9978ms, avg: 0.0110ms
-           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 10.7594ms, avg: 0.0108ms
-        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 11.0033ms, avg: 0.0110ms
+            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 61.1975ms, avg: 0.0612ms
+                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 62.2962ms, avg: 0.0623ms
+           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 61.4061ms, avg: 0.0614ms
+        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 61.6970ms, avg: 0.0617ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=2048
-             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 9.6264ms, avg: 0.0096ms
-                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 18.3768ms, avg: 0.0184ms
-                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 26.9237ms, avg: 0.0269ms
-             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 18.0805ms, avg: 0.0181ms
-            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 18.2292ms, avg: 0.0182ms
-          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 11.0724ms, avg: 0.0111ms
-         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 8.1806ms, avg: 0.0082ms
+             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 32.7203ms, avg: 0.0327ms
+                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 42.4309ms, avg: 0.0424ms
+                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 66.9537ms, avg: 0.0670ms
+             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 32.5518ms, avg: 0.0326ms
+            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 31.4541ms, avg: 0.0315ms
+          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 32.2566ms, avg: 0.0323ms
+         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 31.8029ms, avg: 0.0318ms
 -------------------------------------------------------------------------------------
-            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 108.0630ms, avg: 0.1081ms
-                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 101.0902ms, avg: 0.1011ms
-           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 104.4228ms, avg: 0.1044ms
-        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 102.2644ms, avg: 0.1023ms
+            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 120.8227ms, avg: 0.1208ms
+                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 121.2759ms, avg: 0.1213ms
+           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 120.9176ms, avg: 0.1209ms
+        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 121.2366ms, avg: 0.1212ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=4096
-             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 17.3194ms, avg: 0.0173ms
-                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 34.8926ms, avg: 0.0349ms
-                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 52.4583ms, avg: 0.0525ms
-             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 34.7061ms, avg: 0.0347ms
-            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 34.7621ms, avg: 0.0348ms
-          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 20.3958ms, avg: 0.0204ms
-         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 13.9773ms, avg: 0.0140ms
+             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 62.4719ms, avg: 0.0625ms
+                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 83.5750ms, avg: 0.0836ms
+                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 134.8681ms, avg: 0.1349ms
+             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 62.0737ms, avg: 0.0621ms
+            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 60.7724ms, avg: 0.0608ms
+          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 63.3254ms, avg: 0.0633ms
+         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 61.8017ms, avg: 0.0618ms
 -------------------------------------------------------------------------------------
-            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 216.5146ms, avg: 0.2165ms
-                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 215.8043ms, avg: 0.2158ms
-           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 216.6514ms, avg: 0.2167ms
-        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 216.1620ms, avg: 0.2162ms
+            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 238.6730ms, avg: 0.2387ms
+                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 239.2373ms, avg: 0.2392ms
+           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 239.1803ms, avg: 0.2392ms
+        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 239.4116ms, avg: 0.2394ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=8192
-             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 101.2130ms, avg: 0.1012ms
-                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 129.0348ms, avg: 0.1290ms
-                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 191.2913ms, avg: 0.1913ms
-             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 107.3418ms, avg: 0.1073ms
-            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 101.2166ms, avg: 0.1012ms
-          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 108.4826ms, avg: 0.1085ms
-         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 102.3328ms, avg: 0.1023ms
+             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 121.1381ms, avg: 0.1211ms
+                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 164.0661ms, avg: 0.1641ms
+                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 270.4844ms, avg: 0.2705ms
+             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 121.1586ms, avg: 0.1212ms
+            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 119.1556ms, avg: 0.1192ms
+          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 124.2819ms, avg: 0.1243ms
+         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 121.2082ms, avg: 0.1212ms
 -------------------------------------------------------------------------------------
-            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 432.4727ms, avg: 0.4325ms
-                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 431.4590ms, avg: 0.4315ms
-           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 432.2741ms, avg: 0.4323ms
-        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 433.0704ms, avg: 0.4331ms
+            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 474.5326ms, avg: 0.4745ms
+                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 475.0512ms, avg: 0.4751ms
+           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 475.6284ms, avg: 0.4756ms
+        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 476.2053ms, avg: 0.4762ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=8192, W=1024
-             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 9.4230ms, avg: 0.0094ms
-                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 18.3790ms, avg: 0.0184ms
-                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 26.9201ms, avg: 0.0269ms
-             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 18.0805ms, avg: 0.0181ms
-            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 18.2304ms, avg: 0.0182ms
-          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 10.9944ms, avg: 0.0110ms
-         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 8.2188ms, avg: 0.0082ms
+             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 32.5449ms, avg: 0.0325ms
+                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 42.2556ms, avg: 0.0423ms
+                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 68.5320ms, avg: 0.0685ms
+             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 32.6161ms, avg: 0.0326ms
+            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 31.5390ms, avg: 0.0315ms
+          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 32.6362ms, avg: 0.0326ms
+         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 31.6772ms, avg: 0.0317ms
 -------------------------------------------------------------------------------------
-            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 108.0637ms, avg: 0.1081ms
-                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 101.1248ms, avg: 0.1011ms
-           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 104.1875ms, avg: 0.1042ms
-        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 102.2749ms, avg: 0.1023ms
+            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 120.7912ms, avg: 0.1208ms
+                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 121.2921ms, avg: 0.1213ms
+           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 120.8801ms, avg: 0.1209ms
+        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 121.3102ms, avg: 0.1213ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=8192, W=2048
-             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 17.3140ms, avg: 0.0173ms
-                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 34.9071ms, avg: 0.0349ms
-                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 52.3119ms, avg: 0.0523ms
-             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 34.7016ms, avg: 0.0347ms
-            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 34.7466ms, avg: 0.0347ms
-          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 20.2658ms, avg: 0.0203ms
-         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 13.8414ms, avg: 0.0138ms
+             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 62.3667ms, avg: 0.0624ms
+                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 82.3786ms, avg: 0.0824ms
+                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 136.7080ms, avg: 0.1367ms
+             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 61.8963ms, avg: 0.0619ms
+            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 60.4963ms, avg: 0.0605ms
+          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 62.7470ms, avg: 0.0627ms
+         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 62.0289ms, avg: 0.0620ms
 -------------------------------------------------------------------------------------
-            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 216.7540ms, avg: 0.2168ms
-                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 215.8005ms, avg: 0.2158ms
-           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 216.6193ms, avg: 0.2166ms
-        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 216.1632ms, avg: 0.2162ms
+            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 238.6720ms, avg: 0.2387ms
+                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 239.2244ms, avg: 0.2392ms
+           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 239.2237ms, avg: 0.2392ms
+        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 239.4066ms, avg: 0.2394ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=8192, W=4096
-             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 101.1381ms, avg: 0.1011ms
-                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 129.0588ms, avg: 0.1291ms
-                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 188.9727ms, avg: 0.1890ms
-             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 107.3093ms, avg: 0.1073ms
-            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 101.2211ms, avg: 0.1012ms
-          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 108.4359ms, avg: 0.1084ms
-         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 102.4473ms, avg: 0.1024ms
+             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 121.2018ms, avg: 0.1212ms
+                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 164.0048ms, avg: 0.1640ms
+                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 267.5936ms, avg: 0.2676ms
+             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 121.1379ms, avg: 0.1211ms
+            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 119.1497ms, avg: 0.1191ms
+          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 124.5708ms, avg: 0.1246ms
+         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 121.3191ms, avg: 0.1213ms
 -------------------------------------------------------------------------------------
-            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 432.2491ms, avg: 0.4322ms
-                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 432.1249ms, avg: 0.4321ms
-           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 432.7149ms, avg: 0.4327ms
-        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 431.7672ms, avg: 0.4318ms
+            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 474.5691ms, avg: 0.4746ms
+                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 475.0562ms, avg: 0.4751ms
+           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 475.6517ms, avg: 0.4757ms
+        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 475.4856ms, avg: 0.4755ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=8192, W=8192
-             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 215.9348ms, avg: 0.2159ms
-                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 254.4580ms, avg: 0.2545ms
-                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 382.0610ms, avg: 0.3821ms
-             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 216.0189ms, avg: 0.2160ms
-            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 215.9104ms, avg: 0.2159ms
-          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 216.1524ms, avg: 0.2162ms
-         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 216.1291ms, avg: 0.2161ms
+             torch_sub_u8: passed: 1e3, 1e-1: 49.8%, 1e-3: 49.8%, 1e-6: 49.8%, max_diff: 128.0, iters: 1000, time: 238.8525ms, avg: 0.2389ms
+                   sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 327.2548ms, avg: 0.3273ms
+                sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 535.4989ms, avg: 0.5355ms
+             32bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 237.8504ms, avg: 0.2379ms
+            128bit_sub_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 235.8308ms, avg: 0.2358ms
+          32bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 245.0135ms, avg: 0.2450ms
+         128bit_sub_2D_u8: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 239.4164ms, avg: 0.2394ms
 -------------------------------------------------------------------------------------
-            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 868.0992ms, avg: 0.8681ms
-                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 863.0035ms, avg: 0.8630ms
-           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 868.0401ms, avg: 0.8680ms
-        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 864.2673ms, avg: 0.8643ms
+            torch_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 946.0995ms, avg: 0.9461ms
+                  sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 945.0033ms, avg: 0.9450ms
+           128bit_sub_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 947.6411ms, avg: 0.9476ms
+        128bit_sub_2D_f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 948.5424ms, avg: 0.9485ms
 -------------------------------------------------------------------------------------
 ```

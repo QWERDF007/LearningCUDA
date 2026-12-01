@@ -17,13 +17,13 @@
 硬件：
 
 - cpu: Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz
-- gpu: NVIDIA GeForce RTX 4090 D
+- gpu: NVIDIA GeForce RTX 3090
 
 运行：
 
 ```bash
-# 只测试Ada架构 不指定默认编译所有架构 耗时较长: Volta, Ampere, Ada, Hopper, ...
-export TORCH_CUDA_ARCH_LIST=Ada
+# 只测试Ampere架构 不指定默认编译所有架构 耗时较长: Volta, Ampere, Ada, Hopper, ...
+export TORCH_CUDA_ARCH_LIST=Ampere
 python3 histogram.py
 ```
 
@@ -32,138 +32,150 @@ python3 histogram.py
 ```
 -------------------------------------------------------------------------------------
                                         H=1024, W=1024
-            out_u8: (True), iters: 1000, time: 251.7459ms, avg: 0.2517ms
-          out_u8x4: (True), iters: 1000, time: 252.3687ms, avg: 0.2524ms
-         out_u8_2D: (True), iters: 1000, time: 252.1615ms, avg: 0.2522ms
-       out_u8x4_2D: (True), iters: 1000, time: 252.2290ms, avg: 0.2522ms
-   out_u8x4_shared: (True), iters: 1000, time: 21.0204ms, avg: 0.0210ms
-     out_u8x4_warp: (True), iters: 1000, time: 7.7043ms, avg: 0.0077ms
+            out_u8: (True), iters: 1000, time: 274.3964ms, avg: 0.2744ms
+          out_u8x4: (True), iters: 1000, time: 274.3955ms, avg: 0.2744ms
+         out_u8_2D: (True), iters: 1000, time: 274.6127ms, avg: 0.2746ms
+       out_u8x4_2D: (True), iters: 1000, time: 274.4961ms, avg: 0.2745ms
+   out_u8x4_shared: (True), iters: 1000, time: 14.0104ms, avg: 0.0140ms
+     out_u8x4_warp: (True), iters: 1000, time: 9.0137ms, avg: 0.0090ms
+      out_u8_torch: (True), iters: 1000, time: 14.5652ms, avg: 0.0146ms
 -------------------------------------------------------------------------------------
-           out_i32: (True), iters: 1000, time: 112.2568ms, avg: 0.1123ms
-         out_i32x4: (True), iters: 1000, time: 112.2448ms, avg: 0.1122ms
+           out_i32: (True), iters: 1000, time: 129.0600ms, avg: 0.1291ms
+         out_i32x4: (True), iters: 1000, time: 128.9151ms, avg: 0.1289ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=1024, W=2048
-            out_u8: (True), iters: 1000, time: 482.3430ms, avg: 0.4823ms
-          out_u8x4: (True), iters: 1000, time: 481.5316ms, avg: 0.4815ms
-         out_u8_2D: (True), iters: 1000, time: 481.6840ms, avg: 0.4817ms
-       out_u8x4_2D: (True), iters: 1000, time: 481.7896ms, avg: 0.4818ms
-   out_u8x4_shared: (True), iters: 1000, time: 39.2406ms, avg: 0.0392ms
-     out_u8x4_warp: (True), iters: 1000, time: 7.9205ms, avg: 0.0079ms
+            out_u8: (True), iters: 1000, time: 545.3715ms, avg: 0.5454ms
+          out_u8x4: (True), iters: 1000, time: 545.5070ms, avg: 0.5455ms
+         out_u8_2D: (True), iters: 1000, time: 545.8481ms, avg: 0.5458ms
+       out_u8x4_2D: (True), iters: 1000, time: 545.6145ms, avg: 0.5456ms
+   out_u8x4_shared: (True), iters: 1000, time: 24.9255ms, avg: 0.0249ms
+     out_u8x4_warp: (True), iters: 1000, time: 9.4371ms, avg: 0.0094ms
+      out_u8_torch: (True), iters: 1000, time: 25.0587ms, avg: 0.0251ms
 -------------------------------------------------------------------------------------
-           out_i32: (True), iters: 1000, time: 194.9549ms, avg: 0.1950ms
-         out_i32x4: (True), iters: 1000, time: 194.6664ms, avg: 0.1947ms
+           out_i32: (True), iters: 1000, time: 236.6562ms, avg: 0.2367ms
+         out_i32x4: (True), iters: 1000, time: 237.0532ms, avg: 0.2371ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=1024, W=4096
-            out_u8: (True), iters: 1000, time: 934.1159ms, avg: 0.9341ms
-          out_u8x4: (True), iters: 1000, time: 935.4813ms, avg: 0.9355ms
-         out_u8_2D: (True), iters: 1000, time: 938.8375ms, avg: 0.9388ms
-       out_u8x4_2D: (True), iters: 1000, time: 934.8278ms, avg: 0.9348ms
-   out_u8x4_shared: (True), iters: 1000, time: 75.8202ms, avg: 0.0758ms
-     out_u8x4_warp: (True), iters: 1000, time: 8.4500ms, avg: 0.0085ms
+            out_u8: (True), iters: 1000, time: 1087.7604ms, avg: 1.0878ms
+          out_u8x4: (True), iters: 1000, time: 1087.9300ms, avg: 1.0879ms
+         out_u8_2D: (True), iters: 1000, time: 1088.7444ms, avg: 1.0887ms
+       out_u8x4_2D: (True), iters: 1000, time: 1087.7404ms, avg: 1.0877ms
+   out_u8x4_shared: (True), iters: 1000, time: 46.7167ms, avg: 0.0467ms
+     out_u8x4_warp: (True), iters: 1000, time: 10.3772ms, avg: 0.0104ms
+      out_u8_torch: (True), iters: 1000, time: 43.5712ms, avg: 0.0436ms
 -------------------------------------------------------------------------------------
-           out_i32: (True), iters: 1000, time: 367.3956ms, avg: 0.3674ms
-         out_i32x4: (True), iters: 1000, time: 367.2326ms, avg: 0.3672ms
+           out_i32: (True), iters: 1000, time: 450.5947ms, avg: 0.4506ms
+         out_i32x4: (True), iters: 1000, time: 450.9587ms, avg: 0.4510ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=1024, W=46000
-            out_u8: (True), iters: 1000, time: 10285.4767ms, avg: 10.2855ms
-          out_u8x4: (True), iters: 1000, time: 10285.2683ms, avg: 10.2853ms
-         out_u8_2D: (True), iters: 1000, time: 10295.3706ms, avg: 10.2954ms
-       out_u8x4_2D: (True), iters: 1000, time: 10290.7665ms, avg: 10.2908ms
-   out_u8x4_shared: (True), iters: 1000, time: 823.9076ms, avg: 0.8239ms
-     out_u8x4_warp: (True), iters: 1000, time: 23.6952ms, avg: 0.0237ms
+            out_u8: (True), iters: 1000, time: 12189.8172ms, avg: 12.1898ms
+          out_u8x4: (True), iters: 1000, time: 12189.8630ms, avg: 12.1899ms
+         out_u8_2D: (True), iters: 1000, time: 12203.8743ms, avg: 12.2039ms
+       out_u8x4_2D: (True), iters: 1000, time: 12195.9260ms, avg: 12.1959ms
+   out_u8x4_shared: (True), iters: 1000, time: 495.9261ms, avg: 0.4959ms
+     out_u8x4_warp: (True), iters: 1000, time: 82.5565ms, avg: 0.0826ms
+      out_u8_torch: (True), iters: 1000, time: 455.7891ms, avg: 0.4558ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=2048, W=1024
-            out_u8: (True), iters: 1000, time: 482.3694ms, avg: 0.4824ms
-          out_u8x4: (True), iters: 1000, time: 482.5168ms, avg: 0.4825ms
-         out_u8_2D: (True), iters: 1000, time: 482.5037ms, avg: 0.4825ms
-       out_u8x4_2D: (True), iters: 1000, time: 482.4185ms, avg: 0.4824ms
-   out_u8x4_shared: (True), iters: 1000, time: 39.2413ms, avg: 0.0392ms
-     out_u8x4_warp: (True), iters: 1000, time: 7.9212ms, avg: 0.0079ms
+            out_u8: (True), iters: 1000, time: 549.8025ms, avg: 0.5498ms
+          out_u8x4: (True), iters: 1000, time: 550.1013ms, avg: 0.5501ms
+         out_u8_2D: (True), iters: 1000, time: 550.3023ms, avg: 0.5503ms
+       out_u8x4_2D: (True), iters: 1000, time: 550.1845ms, avg: 0.5502ms
+   out_u8x4_shared: (True), iters: 1000, time: 25.1141ms, avg: 0.0251ms
+     out_u8x4_warp: (True), iters: 1000, time: 9.5139ms, avg: 0.0095ms
+      out_u8_torch: (True), iters: 1000, time: 25.3487ms, avg: 0.0253ms
 -------------------------------------------------------------------------------------
-           out_i32: (True), iters: 1000, time: 195.4703ms, avg: 0.1955ms
-         out_i32x4: (True), iters: 1000, time: 194.9666ms, avg: 0.1950ms
+           out_i32: (True), iters: 1000, time: 237.6559ms, avg: 0.2377ms
+         out_i32x4: (True), iters: 1000, time: 238.0600ms, avg: 0.2381ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=2048, W=2048
-            out_u8: (True), iters: 1000, time: 935.1127ms, avg: 0.9351ms
-          out_u8x4: (True), iters: 1000, time: 937.2568ms, avg: 0.9373ms
-         out_u8_2D: (True), iters: 1000, time: 938.9379ms, avg: 0.9389ms
-       out_u8x4_2D: (True), iters: 1000, time: 936.9683ms, avg: 0.9370ms
-   out_u8x4_shared: (True), iters: 1000, time: 75.8214ms, avg: 0.0758ms
-     out_u8x4_warp: (True), iters: 1000, time: 8.5549ms, avg: 0.0086ms
+            out_u8: (True), iters: 1000, time: 1096.9837ms, avg: 1.0970ms
+          out_u8x4: (True), iters: 1000, time: 1097.2388ms, avg: 1.0972ms
+         out_u8_2D: (True), iters: 1000, time: 1098.0997ms, avg: 1.0981ms
+       out_u8x4_2D: (True), iters: 1000, time: 1097.2521ms, avg: 1.0973ms
+   out_u8x4_shared: (True), iters: 1000, time: 47.1084ms, avg: 0.0471ms
+     out_u8x4_warp: (True), iters: 1000, time: 10.4563ms, avg: 0.0105ms
+      out_u8_torch: (True), iters: 1000, time: 44.0760ms, avg: 0.0441ms
 -------------------------------------------------------------------------------------
-           out_i32: (True), iters: 1000, time: 367.9097ms, avg: 0.3679ms
-         out_i32x4: (True), iters: 1000, time: 367.7239ms, avg: 0.3677ms
+           out_i32: (True), iters: 1000, time: 452.0123ms, avg: 0.4520ms
+         out_i32x4: (True), iters: 1000, time: 452.3349ms, avg: 0.4523ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=2048, W=4096
-            out_u8: (True), iters: 1000, time: 1852.9510ms, avg: 1.8530ms
-          out_u8x4: (True), iters: 1000, time: 1852.4122ms, avg: 1.8524ms
-         out_u8_2D: (True), iters: 1000, time: 1853.0617ms, avg: 1.8531ms
-       out_u8x4_2D: (True), iters: 1000, time: 1853.4400ms, avg: 1.8534ms
-   out_u8x4_shared: (True), iters: 1000, time: 148.9716ms, avg: 0.1490ms
-     out_u8x4_warp: (True), iters: 1000, time: 9.4459ms, avg: 0.0094ms
+            out_u8: (True), iters: 1000, time: 2191.3443ms, avg: 2.1913ms
+          out_u8x4: (True), iters: 1000, time: 2191.4473ms, avg: 2.1914ms
+         out_u8_2D: (True), iters: 1000, time: 2193.6014ms, avg: 2.1936ms
+       out_u8x4_2D: (True), iters: 1000, time: 2191.5469ms, avg: 2.1915ms
+   out_u8x4_shared: (True), iters: 1000, time: 91.4462ms, avg: 0.0914ms
+     out_u8x4_warp: (True), iters: 1000, time: 21.4963ms, avg: 0.0215ms
+      out_u8_torch: (True), iters: 1000, time: 84.4462ms, avg: 0.0844ms
 -------------------------------------------------------------------------------------
-           out_i32: (True), iters: 1000, time: 712.5437ms, avg: 0.7125ms
-         out_i32x4: (True), iters: 1000, time: 712.7686ms, avg: 0.7128ms
+           out_i32: (True), iters: 1000, time: 879.9264ms, avg: 0.8799ms
+         out_i32x4: (True), iters: 1000, time: 880.1699ms, avg: 0.8802ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=2048, W=46000
-            out_u8: (True), iters: 1000, time: 20587.6322ms, avg: 20.5876ms
-          out_u8x4: (True), iters: 1000, time: 20591.1345ms, avg: 20.5911ms
-         out_u8_2D: (True), iters: 1000, time: 20619.4696ms, avg: 20.6195ms
-       out_u8x4_2D: (True), iters: 1000, time: 20601.0897ms, avg: 20.6011ms
-   out_u8x4_shared: (True), iters: 1000, time: 1645.6132ms, avg: 1.6456ms
-     out_u8x4_warp: (True), iters: 1000, time: 106.8521ms, avg: 0.1069ms
+            out_u8: (True), iters: 1000, time: 24572.9804ms, avg: 24.5730ms
+          out_u8x4: (True), iters: 1000, time: 24574.8861ms, avg: 24.5749ms
+         out_u8_2D: (True), iters: 1000, time: 24600.2514ms, avg: 24.6003ms
+       out_u8x4_2D: (True), iters: 1000, time: 24590.5864ms, avg: 24.5906ms
+   out_u8x4_shared: (True), iters: 1000, time: 991.0135ms, avg: 0.9910ms
+     out_u8x4_warp: (True), iters: 1000, time: 157.6977ms, avg: 0.1577ms
+      out_u8_torch: (True), iters: 1000, time: 913.5675ms, avg: 0.9136ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=1024
-            out_u8: (True), iters: 1000, time: 934.0849ms, avg: 0.9341ms
-          out_u8x4: (True), iters: 1000, time: 934.7026ms, avg: 0.9347ms
-         out_u8_2D: (True), iters: 1000, time: 940.0079ms, avg: 0.9400ms
-       out_u8x4_2D: (True), iters: 1000, time: 935.0033ms, avg: 0.9350ms
-   out_u8x4_shared: (True), iters: 1000, time: 75.8195ms, avg: 0.0758ms
-     out_u8x4_warp: (True), iters: 1000, time: 8.4393ms, avg: 0.0084ms
+            out_u8: (True), iters: 1000, time: 1096.8435ms, avg: 1.0968ms
+          out_u8x4: (True), iters: 1000, time: 1097.3439ms, avg: 1.0973ms
+         out_u8_2D: (True), iters: 1000, time: 1097.8076ms, avg: 1.0978ms
+       out_u8x4_2D: (True), iters: 1000, time: 1097.3732ms, avg: 1.0974ms
+   out_u8x4_shared: (True), iters: 1000, time: 47.0915ms, avg: 0.0471ms
+     out_u8x4_warp: (True), iters: 1000, time: 10.4606ms, avg: 0.0105ms
+      out_u8_torch: (True), iters: 1000, time: 43.7236ms, avg: 0.0437ms
 -------------------------------------------------------------------------------------
-           out_i32: (True), iters: 1000, time: 367.1787ms, avg: 0.3672ms
-         out_i32x4: (True), iters: 1000, time: 367.0397ms, avg: 0.3670ms
+           out_i32: (True), iters: 1000, time: 452.0819ms, avg: 0.4521ms
+         out_i32x4: (True), iters: 1000, time: 453.2082ms, avg: 0.4532ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=2048
-            out_u8: (True), iters: 1000, time: 1851.4061ms, avg: 1.8514ms
-          out_u8x4: (True), iters: 1000, time: 1851.4638ms, avg: 1.8515ms
-         out_u8_2D: (True), iters: 1000, time: 1851.2979ms, avg: 1.8513ms
-       out_u8x4_2D: (True), iters: 1000, time: 1852.7024ms, avg: 1.8527ms
-   out_u8x4_shared: (True), iters: 1000, time: 148.9782ms, avg: 0.1490ms
-     out_u8x4_warp: (True), iters: 1000, time: 9.4397ms, avg: 0.0094ms
+            out_u8: (True), iters: 1000, time: 2191.8576ms, avg: 2.1919ms
+          out_u8x4: (True), iters: 1000, time: 2192.3165ms, avg: 2.1923ms
+         out_u8_2D: (True), iters: 1000, time: 2193.8558ms, avg: 2.1939ms
+       out_u8x4_2D: (True), iters: 1000, time: 2192.6415ms, avg: 2.1926ms
+   out_u8x4_shared: (True), iters: 1000, time: 91.4495ms, avg: 0.0914ms
+     out_u8x4_warp: (True), iters: 1000, time: 21.5330ms, avg: 0.0215ms
+      out_u8_torch: (True), iters: 1000, time: 84.8761ms, avg: 0.0849ms
 -------------------------------------------------------------------------------------
-           out_i32: (True), iters: 1000, time: 712.9543ms, avg: 0.7130ms
-         out_i32x4: (True), iters: 1000, time: 711.4413ms, avg: 0.7114ms
+           out_i32: (True), iters: 1000, time: 882.4298ms, avg: 0.8824ms
+         out_i32x4: (True), iters: 1000, time: 881.4652ms, avg: 0.8815ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=4096
-            out_u8: (True), iters: 1000, time: 3678.5176ms, avg: 3.6785ms
-          out_u8x4: (True), iters: 1000, time: 3678.1874ms, avg: 3.6782ms
-         out_u8_2D: (True), iters: 1000, time: 3679.0915ms, avg: 3.6791ms
-       out_u8x4_2D: (True), iters: 1000, time: 3679.3456ms, avg: 3.6793ms
-   out_u8x4_shared: (True), iters: 1000, time: 295.1880ms, avg: 0.2952ms
-     out_u8x4_warp: (True), iters: 1000, time: 11.4751ms, avg: 0.0115ms
+            out_u8: (True), iters: 1000, time: 4380.5916ms, avg: 4.3806ms
+          out_u8x4: (True), iters: 1000, time: 4379.9918ms, avg: 4.3800ms
+         out_u8_2D: (True), iters: 1000, time: 4384.9318ms, avg: 4.3849ms
+       out_u8x4_2D: (True), iters: 1000, time: 4380.4166ms, avg: 4.3804ms
+   out_u8x4_shared: (True), iters: 1000, time: 179.5242ms, avg: 0.1795ms
+     out_u8x4_warp: (True), iters: 1000, time: 34.7323ms, avg: 0.0347ms
+      out_u8_torch: (True), iters: 1000, time: 165.2350ms, avg: 0.1652ms
 -------------------------------------------------------------------------------------
-           out_i32: (True), iters: 1000, time: 1399.9193ms, avg: 1.3999ms
-         out_i32x4: (True), iters: 1000, time: 1399.7352ms, avg: 1.3997ms
+           out_i32: (True), iters: 1000, time: 1735.1527ms, avg: 1.7352ms
+         out_i32x4: (True), iters: 1000, time: 1734.3869ms, avg: 1.7344ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=46000
-            out_u8: (True), iters: 1000, time: 41171.1254ms, avg: 41.1711ms
-          out_u8x4: (True), iters: 1000, time: 41178.7279ms, avg: 41.1787ms
-         out_u8_2D: (True), iters: 1000, time: 41235.8508ms, avg: 41.2359ms
-       out_u8x4_2D: (True), iters: 1000, time: 41202.0557ms, avg: 41.2021ms
-   out_u8x4_shared: (True), iters: 1000, time: 3288.2931ms, avg: 3.2883ms
-     out_u8x4_warp: (True), iters: 1000, time: 207.7422ms, avg: 0.2077ms
+            out_u8: (True), iters: 1000, time: 49141.6435ms, avg: 49.1416ms
+          out_u8x4: (True), iters: 1000, time: 49140.4438ms, avg: 49.1404ms
+         out_u8_2D: (True), iters: 1000, time: 49199.4808ms, avg: 49.1995ms
+       out_u8x4_2D: (True), iters: 1000, time: 49173.7666ms, avg: 49.1738ms
+   out_u8x4_shared: (True), iters: 1000, time: 1978.6234ms, avg: 1.9786ms
+     out_u8x4_warp: (True), iters: 1000, time: 309.3467ms, avg: 0.3093ms
+      out_u8_torch: (True), iters: 1000, time: 1823.3132ms, avg: 1.8233ms
 -------------------------------------------------------------------------------------
 ```
 

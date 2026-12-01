@@ -10,13 +10,13 @@
 硬件：
 
 - cpu: Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz
-- gpu: NVIDIA GeForce RTX 4090 D
+- gpu: NVIDIA GeForce RTX 3090
 
 运行：
 
 ```bash
-# 只测试Ada架构 不指定默认编译所有架构 耗时较长: Volta, Ampere, Ada, Hopper, ...
-export TORCH_CUDA_ARCH_LIST=Ada
+# 只测试Ampere架构 不指定默认编译所有架构 耗时较长: Volta, Ampere, Ada, Hopper, ...
+export TORCH_CUDA_ARCH_LIST=Ampere
 python3 sep_filter2d.py
 ```
 
@@ -25,39 +25,36 @@ python3 sep_filter2d.py
 ```
 -------------------------------------------------------------------------------------
                                         H=4096, W=4096, K=1, ch=1
-                 sobel  X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 136.7543ms, avg: 0.1368ms
-                 sobel  Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 150.9352ms, avg: 0.1509ms
-                 sobel XY: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 163.8355ms, avg: 0.1638ms
+                 sobel  X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 265.0192ms, avg: 0.2650ms
+                 sobel  Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 278.6667ms, avg: 0.2787ms
+                 sobel XY: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 319.5620ms, avg: 0.3196ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=4096, K=3, ch=1
-                 sobel  X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 164.5951ms, avg: 0.1646ms
-                 sobel  Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 163.5401ms, avg: 0.1635ms
-                 sobel XY: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 164.2590ms, avg: 0.1643ms
-                 scharr X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 164.9864ms, avg: 0.1650ms
-                 scharr Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 164.0606ms, avg: 0.1641ms
+                 sobel  X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 320.8034ms, avg: 0.3208ms
+                 sobel  Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 320.5860ms, avg: 0.3206ms
+                 sobel XY: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 320.0595ms, avg: 0.3201ms
+                 scharr X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 321.5935ms, avg: 0.3216ms
+                 scharr Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 319.8190ms, avg: 0.3198ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=4096, K=5, ch=1
-                 sobel  X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 190.9800ms, avg: 0.1910ms
-                 sobel  Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 190.4185ms, avg: 0.1904ms
-                 sobel XY: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 191.6733ms, avg: 0.1917ms
+                 sobel  X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 388.0975ms, avg: 0.3881ms
+                 sobel  Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 385.4644ms, avg: 0.3855ms
+                 sobel XY: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 388.2511ms, avg: 0.3883ms
 -------------------------------------------------------------------------------------
-            laplacian i16: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 435.3719ms, avg: 0.4354ms
-            laplacian i32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 548.5287ms, avg: 0.5485ms
-            laplacian f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 545.1927ms, avg: 0.5452ms
+            laplacian i16: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 895.8902ms, avg: 0.8959ms
+            laplacian i32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 900.3446ms, avg: 0.9003ms
+            laplacian f32: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 866.9224ms, avg: 0.8669ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=4096, K=7, ch=1
-                 sobel  X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 243.4742ms, avg: 0.2435ms
-                 sobel  Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 241.2417ms, avg: 0.2412ms
-                 sobel XY: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 243.4676ms, avg: 0.2435ms
+                 sobel  X: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 497.5693ms, avg: 0.4976ms
+                 sobel  Y: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 495.1384ms, avg: 0.4951ms
+                 sobel XY: passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 498.1899ms, avg: 0.4982ms
 -------------------------------------------------------------------------------------
-            laplacian i16: 1e-1: 8.44%, 1e-3: 8.44%, 1e-6: 8.44%, max_diff: 32767.0, iters: 1000, time: 545.4950ms, avg: 0.5455ms
-            laplacian i32: 1e-1: 0.194%, 1e-3: 0.194%, 1e-6: 0.194%, max_diff: 15729.0, iters: 1000, time: 617.0399ms, avg: 0.6170ms
-            laplacian f32: 1e-1: 0.194%, 1e-3: 0.194%, 1e-6: 0.194%, max_diff: 15729.0, iters: 1000, time: 609.7951ms, avg: 0.6098ms
+            laplacian i16: 1e-1: 8.45%, 1e-3: 8.45%, 1e-6: 8.45%, max_diff: 32767.0, iters: 1000, time: 1120.9068ms, avg: 1.1209ms
+            laplacian i32: 1e-1: 0.196%, 1e-3: 0.196%, 1e-6: 0.196%, max_diff: 15402.0, iters: 1000, time: 1118.2985ms, avg: 1.1183ms
+            laplacian f32: 1e-1: 0.196%, 1e-3: 0.196%, 1e-6: 0.196%, max_diff: 15402.0, iters: 1000, time: 1081.4536ms, avg: 1.0815ms
 -------------------------------------------------------------------------------------
 ```
-
-
-

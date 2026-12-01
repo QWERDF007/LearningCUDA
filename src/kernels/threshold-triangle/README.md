@@ -11,75 +11,77 @@
 硬件：
 
 - cpu: Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz
-- gpu: NVIDIA GeForce RTX 4090D
+- gpu: NVIDIA GeForce RTX 3090
 
 运行：
 
 ```bash
-# 只测试Ada架构 不指定默认编译所有架构 耗时较长: Volta, Ampere, Ada, Hopper, ...
-export TORCH_CUDA_ARCH_LIST=Ada
-python3 otsu.py
+# 只测试Ampere架构 不指定默认编译所有架构 耗时较长: Volta, Ampere, Ada, Hopper, ...
+export TORCH_CUDA_ARCH_LIST=Ampere
+python3 threshold_triangle.py
 ```
 
 输出：
 
+```
 -------------------------------------------------------------------------------------
                                         H=1024, W=1024, ch=1
-   out_u8_triangle (cv:231.0 | cuda:231): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 28.0981ms, avg: 0.0281ms
-out_u8_triangle_warp (cv:231.0 | cuda:231): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 12.5661ms, avg: 0.0126ms
+   out_u8_triangle (cv:177.0 | cuda:177): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 33.5369ms, avg: 0.0335ms
+out_u8_triangle_warp (cv:177.0 | cuda:177): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 14.8382ms, avg: 0.0148ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=1024, W=2048, ch=1
-   out_u8_triangle (cv:217.0 | cuda:217): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 84.6307ms, avg: 0.0846ms
-out_u8_triangle_warp (cv:217.0 | cuda:217): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 16.9096ms, avg: 0.0169ms
+     out_u8_triangle (cv:28.0 | cuda:28): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 101.6042ms, avg: 0.1016ms
+out_u8_triangle_warp (cv:28.0 | cuda:28): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 20.1044ms, avg: 0.0201ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=1024, W=4096, ch=1
-   out_u8_triangle (cv:133.0 | cuda:133): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 88.9900ms, avg: 0.0890ms
-out_u8_triangle_warp (cv:133.0 | cuda:133): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 19.7270ms, avg: 0.0197ms
+       out_u8_triangle (cv:6.0 | cuda:6): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 111.7985ms, avg: 0.1118ms
+  out_u8_triangle_warp (cv:6.0 | cuda:6): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 28.4474ms, avg: 0.0284ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=1024, W=46000, ch=1
-   out_u8_triangle (cv:256.0 | cuda:256): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 1761.0292ms, avg: 1.7610ms
-out_u8_triangle_warp (cv:256.0 | cuda:256): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 141.6812ms, avg: 0.1417ms
+   out_u8_triangle (cv:256.0 | cuda:256): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 2160.0227ms, avg: 2.1600ms
+out_u8_triangle_warp (cv:256.0 | cuda:256): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 208.6084ms, avg: 0.2086ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=2048, W=1024, ch=1
-     out_u8_triangle (cv:30.0 | cuda:30): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 48.3510ms, avg: 0.0484ms
-out_u8_triangle_warp (cv:30.0 | cuda:30): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 15.0225ms, avg: 0.0150ms
+   out_u8_triangle (cv:249.0 | cuda:249): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 57.9515ms, avg: 0.0580ms
+out_u8_triangle_warp (cv:249.0 | cuda:249): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 17.8363ms, avg: 0.0178ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=2048, W=2048, ch=1
-     out_u8_triangle (cv:29.0 | cuda:29): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 161.4695ms, avg: 0.1615ms
-out_u8_triangle_warp (cv:29.0 | cuda:29): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 21.6687ms, avg: 0.0217ms
+       out_u8_triangle (cv:4.0 | cuda:4): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 198.0643ms, avg: 0.1981ms
+  out_u8_triangle_warp (cv:4.0 | cuda:4): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 30.5710ms, avg: 0.0306ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=2048, W=4096, ch=1
-     out_u8_triangle (cv:68.0 | cuda:68): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 169.6126ms, avg: 0.1696ms
-out_u8_triangle_warp (cv:68.0 | cuda:68): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 29.1417ms, avg: 0.0291ms
+   out_u8_triangle (cv:198.0 | cuda:198): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 218.4131ms, avg: 0.2184ms
+out_u8_triangle_warp (cv:198.0 | cuda:198): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 48.0437ms, avg: 0.0480ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=2048, W=46000, ch=1
-     out_u8_triangle (cv:97.0 | cuda:97): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 3555.1965ms, avg: 3.5552ms
-out_u8_triangle_warp (cv:97.0 | cuda:97): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 334.6944ms, avg: 0.3347ms
+   out_u8_triangle (cv:177.0 | cuda:177): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 4312.0818ms, avg: 4.3121ms
+out_u8_triangle_warp (cv:177.0 | cuda:177): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 401.5524ms, avg: 0.4016ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=1024, ch=1
-   out_u8_triangle (cv:236.0 | cuda:236): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 88.7594ms, avg: 0.0888ms
-out_u8_triangle_warp (cv:236.0 | cuda:236): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 19.6774ms, avg: 0.0197ms
+   out_u8_triangle (cv:131.0 | cuda:131): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 111.9065ms, avg: 0.1119ms
+out_u8_triangle_warp (cv:131.0 | cuda:131): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 27.8854ms, avg: 0.0279ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=2048, ch=1
-     out_u8_triangle (cv:49.0 | cuda:49): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 315.2301ms, avg: 0.3152ms
-out_u8_triangle_warp (cv:49.0 | cuda:49): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 31.0018ms, avg: 0.0310ms
+     out_u8_triangle (cv:52.0 | cuda:52): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 394.7239ms, avg: 0.3947ms
+out_u8_triangle_warp (cv:52.0 | cuda:52): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 50.2677ms, avg: 0.0503ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=4096, ch=1
-     out_u8_triangle (cv:92.0 | cuda:92): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 331.5027ms, avg: 0.3315ms
-out_u8_triangle_warp (cv:92.0 | cuda:92): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 48.3041ms, avg: 0.0483ms
+   out_u8_triangle (cv:177.0 | cuda:177): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 431.3684ms, avg: 0.4314ms
+out_u8_triangle_warp (cv:177.0 | cuda:177): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 83.7471ms, avg: 0.0837ms
 -------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------
                                         H=4096, W=46000, ch=1
-   out_u8_triangle (cv:256.0 | cuda:256): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 7118.1502ms, avg: 7.1182ms
-out_u8_triangle_warp (cv:256.0 | cuda:256): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 646.7273ms, avg: 0.6467ms
+   out_u8_triangle (cv:256.0 | cuda:256): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 8681.0696ms, avg: 8.6811ms
+out_u8_triangle_warp (cv:256.0 | cuda:256): passed: 1e-8, 1e-1: 0%, 1e-3: 0%, 1e-6: 0%, iters: 1000, time: 786.1526ms, avg: 0.7862ms
 -------------------------------------------------------------------------------------
+```
