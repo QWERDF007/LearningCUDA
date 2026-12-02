@@ -42,3 +42,9 @@
 
 .vscode/
 __pycache__/
+.pytest_cache/
+build/
+cpu.png
+gpu.png
+*.cubin
+torch_extensions*/

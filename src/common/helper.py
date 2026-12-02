@@ -1,6 +1,43 @@
 
-import numpy as np
+import os
 import re
+import sys
+from pathlib import Path
+
+_BIN_DIR = str(Path(sys.executable).resolve().parent)
+if _BIN_DIR not in os.environ.get("PATH", ""):
+    os.environ["PATH"] = _BIN_DIR + ":" + os.environ.get("PATH", "")
+os.environ.setdefault("TORCH_CUDA_ARCH_LIST", "Ampere")
+os.environ.setdefault("TORCH_EXTENSIONS_DIR", "/tmp/torch_extensions_cuda")
+
+import numpy as np
+from torch.utils.cpp_extension import load
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+COMMON_DIR = Path(__file__).resolve().parent
+CUDA_SRC_DIR = REPO_ROOT / "src" / "cuda"
+
+
+def load_cuda_op(op_dir: str, cu_name: str, ext_name: str):
+    """Compile and load a native CUDA operator from src/cuda/<op_dir>/<cu_name>."""
+    cu_path = CUDA_SRC_DIR / op_dir / cu_name
+    return load(
+        name=ext_name,
+        sources=[str(cu_path)],
+        extra_include_paths=[str(COMMON_DIR)],
+        extra_cuda_cflags=[
+            "-O3",
+            "-U__CUDA_NO_HALF_OPERATORS__",
+            "-U__CUDA_NO_HALF_CONVERSIONS__",
+            "-U__CUDA_NO_HALF2_OPERATORS__",
+            "-U__CUDA_NO_BFLOAT16_CONVERSIONS__",
+            "--expt-relaxed-constexpr",
+            "--expt-extended-lambda",
+            "--use_fast_math",
+        ],
+        extra_cflags=["-std=c++17"],
+    )
+
 
 def compute_accuracy_info(out_np: np.ndarray, expected: np.ndarray, decimal : int = 8) -> str:
     """
